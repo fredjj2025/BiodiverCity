@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<!-- HTML5文档类型声明 -->
+<html lang="zh-CN">
+<!-- 设置页面语言为简体中文 -->
+<head>
+    <!-- 页面头部信息 -->
+    <meta charset="UTF-8">
+    <!-- 设置字符编码为UTF-8 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 设置视口，确保页面在移动设备上正确显示 -->
+    <title>城市绿地生物多样性</title>
+    <!-- 页面标题 -->
+    <script src="https://api.tianditu.gov.cn/api?v=4.0&tk=090d33bddb5a476d4ab12c79d8799396"></script>
+    <!-- 引入天地图API，用于显示地图功能 -->
+    
+    <!-- eBird API集成模块 -->
+    <script src="ebird-api.js"></script>
+    <script src="ebird-integration.js"></script>
+    <script src="ebird-styles.js"></script>
+    <script src="ebird-functions.js"></script>
+    
+    <!-- 增强版地图模块 -->
+    <script src="map-enhanced.js"></script>
+    <style>
+        /* 全局样式设置 */
+        body {
+            font-family: 'Arial', sans-serif;  /* 设置字体为Arial */
+            line-height: 1.6;                  /* 设置行高为1.6倍 */
+            margin: 0;                         /* 清除默认外边距 */
+            padding: 0;                        /* 清除默认内边距 */
+            color: #333;                       /* 设置文字颜色为深灰色 */
+            background-color: #f5f5f5;         /* 设置背景色为浅灰色 */
+        }
+        
+        /* 页面头部样式 */
+        header {
+            background-image: url('futian_ecopark_95m_20170711.jpg');  /* 设置背景图片 */
+            background-size: cover;             /* 背景图片覆盖整个容器 */
+            background-position: center;        /* 背景图片居中显示 */
+            background-repeat: no-repeat;       /* 背景图片不重复 */
+            color: white;                       /* 文字颜色为白色 */
+            padding: 2rem;                      /* 内边距为2rem */
+            text-align: center;                 /* 文字居中对齐 */
+            height: 100vh;                      /* 全屏高度 */
+            display: flex;                      /* 使用弹性布局 */
+            flex-direction: column;             /* 垂直方向排列 */
+            justify-content: center;            /* 垂直居中 */
+            align-items: center;                /* 水平居中 */
+            position: relative;                 /* 相对定位，用于伪元素定位 */
+        }
+        
+        /* 头部遮罩层，提高文字可读性 */
+        header::before {
+            content: '';                        /* 伪元素内容为空 */
+            position: absolute;                 /* 绝对定位 */
+            top: 0;                            /* 顶部对齐 */
+            left: 0;                           /* 左侧对齐 */
+            right: 0;                          /* 右侧对齐 */
+            bottom: 0;                         /* 底部对齐 */
+            background-color: rgba(0, 0, 0, 0.08); /* 极透明的黑色遮罩，底图非常明亮 */
+            z-index: 1;                        /* 层级为1 */
+        }
+        
+        /* 确保头部文字在遮罩层上方显示 */
+        header h1, header div {
+            position: relative;                 /* 相对定位 */
+            z-index: 2;                        /* 层级为2，在遮罩层之上 */
+        }
+        /* 导航栏基本样式 */
+        nav {
+            background-color: #1b5e20;          /* 导航栏背景色（深绿色） */
+            padding: 1rem;                      /* 内边距1rem */
+            position: absolute;                 /* 绝对定位 */
+            bottom: 0;                         /* 初始位置在页面底部 */
+            left: 0;                           /* 左侧对齐 */
+            right: 0;                          /* 右侧对齐 */
+            z-index: 100;                      /* 高层级确保在其他元素之上 */
+            transition: all 0.3s ease;         /* 所有属性变化的过渡动画 */
+            height: 50px;                      /* 固定导航栏高度 */
+        }
+        
+        /* 导航栏固定在顶部时的样式 */
+        nav.fixed {
+            position: fixed;                    /* 固定定位 */
+            top: 0;                            /* 固定在页面顶部 */
+            bottom: auto;                      /* 取消底部定位 */
+        }
+        
+        /* 滚动时导航栏的样式变化 */
+        nav.scrolled {
+            background-color: rgba(27, 94, 32, 0.9);  /* 半透明背景 */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);   /* 添加阴影效果 */
+        }
+        
+        /* 导航栏列表样式 */
+        nav ul {
+            display: flex;                      /* 使用弹性布局 */
+            justify-content: center;            /* 水平居中 */
+            list-style: none;                   /* 移除列表样式 */
+            padding: 0;                        /* 移除默认内边距 */
+        }
+        
+        /* 导航栏列表项样式 */
+        nav li {
+            margin: 0 1rem;                    /* 左右外边距1rem */
+        }
+        
+        /* 导航栏链接样式 */
+        nav a {
+            color: white;                       /* 链接文字颜色为白色 */
+            text-decoration: none;              /* 移除下划线 */
+            transition: all 0.3s ease;         /* 添加过渡动画 */
+        }
+        
+        /* 导航栏链接悬停效果 */
+        nav a:hover {
+            color: #a5d6a7;                    /* 悬停时变为浅绿色 */
+        }
+        /* 主内容区域样式 */
+        main {
+            max-width: 1200px;                  /* 最大宽度1200px */
+            margin: 2rem auto;                  /* 上下外边距2rem，左右自动居中 */
+            padding: 0 1rem;                    /* 左右内边距1rem */
+        }
+        
+        /* 内容区块样式 */
+        section {
+            background: white;                  /* 背景色为白色 */
+            border-radius: 8px;                 /* 圆角8px */
+            padding: 2rem;                      /* 内边距2rem */
+            margin-bottom: 2rem;                /* 底部外边距2rem */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);  /* 添加阴影效果 */
+            transition: transform 0.3s ease;    /* 变换动画过渡 */
+            scroll-margin-top: 70px;            /* 滚动时顶部留白（导航栏高度 + 间距） */
+        }
+        
+        /* 区块悬停效果 */
+        section:hover {
+            transform: translateY(-5px);        /* 悬停时向上移动5px */
+        }
+        
+        /* 物种展示网格布局 */
+        .species-grid {
+            display: grid;                      /* 使用网格布局 */
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));  /* 自适应列，最小宽度200px */
+            gap: 1rem;                         /* 网格间距1rem */
+            margin-top: 1rem;                  /* 顶部外边距1rem */
+        }
+        
+        /* 物种卡片样式 */
+        .species-card {
+            background: #e8f5e9;               /* 浅绿色背景 */
+            padding: 1rem;                     /* 内边距1rem */
+            border-radius: 8px;                /* 圆角8px */
+        }
+        
+        /* 报告按钮样式 */
+        #report-btn {
+            background: #2e7d32;               /* 绿色背景 */
+            color: white;                      /* 白色文字 */
+            border: none;                      /* 无边框 */
+            padding: 0.5rem 1rem;              /* 内边距 */
+            border-radius: 4px;                /* 圆角4px */
+            cursor: pointer;                   /* 鼠标指针样式 */
+            margin-top: 1rem;                  /* 顶部外边距1rem */
+        }
+        
+        /* 地图容器样式 */
+        #map-container {
+            height: 300px;                     /* 固定高度300px */
+            background: #e8f5e9;               /* 浅绿色背景 */
+            display: flex;                     /* 弹性布局 */
+            align-items: center;               /* 垂直居中 */
+            justify-content: center;           /* 水平居中 */
+            border-radius: 8px;                /* 圆角8px */
+            margin-top: 1rem;                  /* 顶部外边距1rem */
+        }
+        /* 页脚样式 */
+        footer {
+            background-color: #2e7d32;          /* 绿色背景 */
+            color: white;                       /* 白色文字 */
+            text-align: center;                 /* 文字居中 */
+            padding: 1rem;                      /* 内边距1rem */
+        }
+        
+        /* 排行榜控制区域样式 */
+        .ranking-controls {
+            display: flex;                      /* 弹性布局 */
+            gap: 1rem;                         /* 元素间距1rem */
+            margin: 1rem 0;                    /* 上下外边距1rem */
+        }
+        
+        /* 排行榜控制按钮样式 */
+        .ranking-controls button {
+            background: #2e7d32;               /* 绿色背景 */
+            color: white;                      /* 白色文字 */
+            border: none;                      /* 无边框 */
+            padding: 0.5rem 1rem;              /* 内边距 */
+            border-radius: 4px;                /* 圆角4px */
+            cursor: pointer;                   /* 鼠标指针样式 */
+        }
+        
+        /* 排行榜表格基本样式 */
+        #ranking-table {
+            width: 100%;                       /* 表格宽度100% */
+            border-collapse: collapse;          /* 合并边框 */
+            margin-top: 1rem;                  /* 顶部外边距1rem */
+        }
+        
+        /* 排行榜表格单元格样式 */
+        #ranking-table th, #ranking-table td {
+            padding: 0.75rem;                  /* 单元格内边距 */
+            text-align: left;                  /* 文字左对齐 */
+            border-bottom: 1px solid #ddd;     /* 底部边框 */
+        }
+        
+        /* 排行榜表头样式 */
+        #ranking-table th {
+            background-color: #2e7d32;         /* 绿色背景 */
+            color: white;                      /* 白色文字 */
+        }
+        
+        /* 排行榜表格奇偶行样式 */
+        #ranking-table tr:nth-child(even) {
+            background-color: #f2f2f2;         /* 偶数行浅灰色背景 */
+        }
+
+        /* 支持选项网格布局 */
+        .support-options {
+            display: grid;                      /* 网格布局 */
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));  /* 自适应列布局 */
+            gap: 1rem;                         /* 网格间距1rem */
+            margin-top: 1rem;                  /* 顶部外边距1rem */
+        }
+
+        /* 支持选项卡片样式 */
+        .support-card {
+            background: #e8f5e9;               /* 浅绿色背景 */
+            padding: 1rem;                     /* 内边距1rem */
+            border-radius: 8px;                /* 圆角8px */
+            text-align: center;                /* 文字居中 */
+        }
+
+        /* 参与按钮样式 */
+        #join-btn {
+            background: #2e7d32;               /* 绿色背景 */
+            color: white;                      /* 白色文字 */
+            border: none;                      /* 无边框 */
+            padding: 0.5rem 1rem;              /* 内边距 */
+            border-radius: 4px;                /* 圆角4px */
+            cursor: pointer;                   /* 鼠标指针样式 */
+            margin-top: 1rem;                  /* 顶部外边距1rem */
+        }
+
+        /* 登录/注册模态框样式 */
+        .modal {
+            display: none;                     /* 默认隐藏 */
+            position: fixed;                   /* 固定定位 */
+            z-index: 1000;                     /* 高层级 */
+            left: 0;                          /* 左侧对齐 */
+            top: 0;                           /* 顶部对齐 */
+            width: 100%;                      /* 全屏宽度 */
+            height: 100%;                     /* 全屏高度 */
+            background-color: rgba(0,0,0,0.5); /* 半透明黑色背景 */
+        }
+
+        /* 模态框内容区域样式 */
+        .modal-content {
+            background-color: #fff;            /* 白色背景 */
+            margin: 10% auto;                  /* 顶部外边距10%，水平居中 */
+            padding: 2rem;                     /* 内边距2rem */
+            border-radius: 8px;                /* 圆角8px */
+            width: 400px;                      /* 固定宽度400px */
+            max-width: 90%;                    /* 最大宽度90%（响应式） */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);  /* 阴影效果 */
+        }
+
+        /* 关闭按钮样式 */
+        .close {
+            float: right;                      /* 右浮动 */
+            font-size: 1.5rem;                 /* 字体大小1.5rem */
+            font-weight: bold;                 /* 粗体 */
+            cursor: pointer;                   /* 鼠标指针样式 */
+        }
+
+        /* 认证标签页样式 */
+        .auth-tabs {
+            display: flex;                      /* 弹性布局 */
+            margin-bottom: 1.5rem;              /* 底部外边距1.5rem */
+            border-bottom: 1px solid #ddd;      /* 底部边框 */
+        }
+
+        /* 标签页按钮样式 */
+        .tab-btn {
+            padding: 0.5rem 1rem;               /* 内边距 */
+            background: none;                   /* 无背景 */
+            border: none;                       /* 无边框 */
+            cursor: pointer;                    /* 鼠标指针样式 */
+            font-size: 1rem;                    /* 字体大小1rem */
+            color: #666;                        /* 灰色文字 */
+        }
+
+        /* 激活状态的标签页按钮 */
+        .tab-btn.active {
+            color: #2e7d32;                     /* 绿色文字 */
+            border-bottom: 2px solid #2e7d32;   /* 底部绿色边框 */
+        }
+
+        /* 认证表单样式 */
+        .auth-form {
+            margin-top: 1rem;                   /* 顶部外边距1rem */
+        }
+
+        /* 表单组样式 */
+        .form-group {
+            margin-bottom: 1rem;                /* 底部外边距1rem */
+        }
+
+        /* 表单标签样式 */
+        .form-group label {
+            display: block;                     /* 块级显示 */
+            margin-bottom: 0.5rem;              /* 底部外边距0.5rem */
+            color: #333;                        /* 深灰色文字 */
+        }
+
+        /* 表单输入框样式 */
+        .form-group input {
+            width: 100%;                        /* 宽度100% */
+            padding: 0.5rem;                    /* 内边距0.5rem */
+            border: 1px solid #ddd;             /* 边框样式 */
+            border-radius: 4px;                 /* 圆角4px */
+        }
+
+        /* 认证提交按钮样式 */
+        .auth-submit {
+            background: #2e7d32;                /* 绿色背景 */
+            color: white;                       /* 白色文字 */
+            border: none;                       /* 无边框 */
+            padding: 0.5rem 1rem;               /* 内边距 */
+            border-radius: 4px;                 /* 圆角4px */
+            cursor: pointer;                    /* 鼠标指针样式 */
+            width: 100%;                        /* 宽度100% */
+            margin-top: 1rem;                   /* 顶部外边距1rem */
+        }
+
+        /* 排行榜选择框样式 */
+        .ranking-select {
+            padding: 0.5rem;                    /* 内边距0.5rem */
+            border: 1px solid #ddd;             /* 边框样式 */
+            border-radius: 4px;                 /* 圆角4px */
+            background-color: white;            /* 白色背景 */
+            color: #333;                        /* 深灰色文字 */
+            margin-right: 1rem;                 /* 右外边距1rem */
+        }
+
+        /* 数据来源样式 */
+        .data-source {
+            margin-top: 1rem;                   /* 顶部外边距1rem */
+            font-size: 0.9rem;                  /* 字体大小0.9rem */
+            color: #666;                        /* 灰色文字 */
+            text-align: right;                  /* 右对齐 */
+            font-style: italic;                 /* 斜体 */
+        }
+
+        /* 下拉菜单容器样式 */
+        .dropdown {
+            position: relative;                 /* 相对定位，为下拉内容提供定位基准 */
+            display: inline-block;              /* 行内块级显示 */
+        }
+
+        /* 下拉菜单内容样式 */
+        .dropdown-content {
+            display: none;                      /* 默认隐藏 */
+            position: absolute;                 /* 绝对定位 */
+            background-color: #f9f9f9;          /* 浅灰色背景 */
+            min-width: 160px;                   /* 最小宽度160px */
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);  /* 阴影效果 */
+            z-index: 1;                        /* 层级为1 */
+        }
+
+        /* 下拉菜单链接样式 */
+        .dropdown-content a {
+            color: #333;                        /* 深灰色文字（会被覆盖） */
+            padding: 12px 16px;                 /* 内边距 */
+            text-decoration: none;              /* 无下划线 */
+            display: block;                     /* 块级显示 */
+            background-color: #1b5e20;          /* 深绿色背景 */
+            color: white;                       /* 白色文字（覆盖上面的颜色） */
+        }
+
+        /* 下拉菜单链接悬停效果 */
+        .dropdown-content a:hover {
+            background-color: #2e7d32;          /* 悬停时变为较浅的绿色 */
+        }
+
+        /* 下拉菜单显示控制 */
+        .dropdown:hover .dropdown-content {
+            display: block;                     /* 悬停时显示下拉菜单 */
+        }
+        
+        /* 排行榜表格容器样式 */
+        .ranking-table-container {
+            position: relative;                 /* 相对定位 */
+            overflow: auto;                     /* 内容溢出时显示滚动条 */
+            margin-top: 1rem;                   /* 顶部外边距1rem */
+            border-radius: 8px;                 /* 圆角8px */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);  /* 阴影效果 */
+            max-height: 500px;                  /* 最大高度500px */
+        }
+        
+        /* 排行榜表头可点击样式 */
+        #ranking-table th {
+            cursor: pointer;                    /* 鼠标指针样式，表示可点击 */
+        }
+        
+        /* 排行榜表头悬停效果 */
+        #ranking-table th:hover {
+            background-color: #1b5e20;          /* 悬停时变为深绿色 */
+        }
+        
+        /* 排行榜表格重新定义（覆盖之前的样式） */
+        #ranking-table {
+            width: 100%;                        /* 宽度100% */
+            border-collapse: separate;          /* 分离边框模式 */
+            border-spacing: 0;                  /* 边框间距为0 */
+        }
+        
+        /* 排行榜表头固定样式 */
+        #ranking-table thead {
+            position: sticky;                   /* 粘性定位 */
+            top: 0;                            /* 固定在顶部 */
+            z-index: 10;                       /* 层级为10 */
+        }
+        
+        /* 排行榜表头单元格样式（重新定义） */
+        #ranking-table th {
+            position: sticky;                   /* 粘性定位 */
+            top: 0;                            /* 固定在顶部 */
+            background-color: #2e7d32;          /* 绿色背景 */
+            color: white;                       /* 白色文字 */
+            padding: 0.75rem;                   /* 内边距0.75rem */
+            text-align: left;                   /* 左对齐 */
+            border-bottom: 1px solid #ddd;      /* 底部边框 */
+        }
+        
+        /* 排行榜表格数据单元格样式（重新定义） */
+        #ranking-table td {
+            padding: 0.75rem;                   /* 内边距0.75rem */
+            text-align: left;                   /* 左对齐 */
+            border-bottom: 1px solid #ddd;      /* 底部边框 */
+            background-color: white;            /* 白色背景 */
+        }
+        
+        /* 排行榜表格偶数行样式（重新定义） */
+        #ranking-table tr:nth-child(even) td {
+            background-color: #f2f2f2;          /* 偶数行浅灰色背景 */
+        }
+        
+        /* 滚动提示样式 */
+        .scroll-hint {
+            text-align: center;                 /* 文字居中 */
+            padding: 0.5rem;                    /* 内边距0.5rem */
+            color: #666;                        /* 灰色文字 */
+            font-style: italic;                 /* 斜体 */
+            background-color: #f5f5f5;          /* 浅灰色背景 */
+            border-radius: 0 0 8px 8px;         /* 底部圆角 */
+        }
+        
+        /* 搜索按钮和下拉框样式 */
+        .search-container {
+            position: relative;                 /* 相对定位，为搜索下拉框提供定位基准 */
+        }
+        
+        /* 搜索图标样式 */
+        .search-icon {
+            font-style: normal;                 /* 取消斜体样式 */
+            font-size: 1.2rem;                  /* 字体大小1.2rem */
+        }
+        
+        /* 搜索下拉框样式 */
+        .search-dropdown {
+            display: none;                      /* 默认隐藏 */
+            position: absolute;                 /* 绝对定位 */
+            right: 0;                          /* 右对齐 */
+            top: 100%;                         /* 位于容器下方 */
+            background-color: white;            /* 白色背景 */
+            padding: 10px;                     /* 内边距10px */
+            border-radius: 4px;                /* 圆角4px */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);  /* 阴影效果 */
+            z-index: 1000;                     /* 高层级 */
+            width: 250px;                      /* 固定宽度250px */
+        }
+        
+        /* 搜索下拉框激活状态 */
+        .search-dropdown.active {
+            display: flex;                     /* 激活时显示为弹性布局 */
+        }
+        
+        /* 搜索输入框样式 */
+        #search-input {
+            flex: 1;                          /* 弹性增长，占据剩余空间 */
+            padding: 8px;                     /* 内边距8px */
+            border: 1px solid #ddd;           /* 边框样式 */
+            border-radius: 4px 0 0 4px;       /* 左侧圆角 */
+            outline: none;                    /* 移除焦点轮廓 */
+        }
+        
+        /* 搜索提交按钮样式 */
+        #search-submit {
+            background: #2e7d32;              /* 绿色背景 */
+            color: white;                     /* 白色文字 */
+            border: none;                     /* 无边框 */
+            padding: 8px 12px;                /* 内边距 */
+            border-radius: 0 4px 4px 0;       /* 右侧圆角 */
+            cursor: pointer;                  /* 鼠标指针样式 */
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面主体开始 -->
+    
+    <!-- 页面头部区域 -->
+    <header>
+        <!-- 主标题，使用内联样式设置大字体 -->
+        <h1 style="font-size: 5em; margin-top: 0vh; line-height: 1.2;">城市绿地生物多样性</h1>
+        
+        <!-- 介绍文字容器 -->
+        <div style="max-width: 800px; line-height: 1.8; margin-top: 1.2em;">
+            <!-- 城市人口统计信息 -->
+            <p>城市，居住着全球超57%人口（约46亿），预计2050年将达68%。</p>
+            <!-- 绿地重要性概述 -->
+            <p>绿地，是提升城市居民福祉、经济活力与生态可持续性的核心要素。</p>
+            <!-- 空行分隔 -->
+            <p>&nbsp;</p>
+            <!-- 绿地的环境效益 -->
+            <p>净化空气、调节气候、降低热岛效应，改善人居微气候环境</p>
+            <!-- 绿地的社会健康效益 -->
+            <p>体力活动与社交，缓解心理压力、提升社会凝聚力、增强心理健康</p>
+            <!-- 绿地的生态效益 -->
+            <p>为野生动物提供栖息地和迁徙走廊，支持生物多样性，维持本地生态系统的平衡</p>
+            <!-- 绿地的经济价值 -->
+            <p>绿地代表着城市宜游、宜居、宜业的吸引力</p>
+            <!-- 省略号表示更多内容 -->
+            <p>…………</p>
+            <!-- 号召性文字 -->
+            <p>一起探索城市中的自然……</p>
+        </div>
+    </header>
+    
+    <!-- 导航栏 -->
+    <nav>
+        <!-- 导航菜单列表 -->
+        <ul>
+            <!-- 榜单下拉菜单 -->
+            <li class="dropdown">
+                <a href="#ranking">榜单</a>
+                <!-- 榜单子菜单 -->
+                <div class="dropdown-content">
+                    <a href="#overall-ranking">综合榜单</a>
+                    <a href="#birds-ranking">鸟类榜单</a>
+                    <a href="#insects-ranking">昆虫榜单</a>
+                    <a href="#plants-ranking">植物榜单</a>
+                </div>
+            </li>
+            
+            <!-- 绿地地图链接 -->
+            <li><a href="#map">绿地地图</a></li>
+            
+            <!-- 物种多样性下拉菜单 -->
+            <li class="dropdown">
+                <a href="#species">物种多样性</a>
+                <!-- 物种多样性子菜单 -->
+                <div class="dropdown-content">
+                    <a href="#animal-diversity">动物多样性</a>
+                    <a href="#plant-diversity">植物多样性</a>
+                    <a href="#microbe-diversity">微生物多样性</a>
+                </div>
+            </li>
+            
+            <!-- 保护措施下拉菜单（链接到外部页面） -->
+            <li class="dropdown">
+                <a href="protection.html">保护措施</a>
+                <!-- 保护措施子菜单 -->
+                <div class="dropdown-content">
+                    <a href="protection.html#protection-measures">生境管理</a>
+                    <a href="protection.html#community-involvement">社区参与</a>
+                    <a href="protection.html#future-plans">未来规划</a>
+                </div>
+            </li>
+            
+            <!-- 公民科学下拉菜单 -->
+            <li class="dropdown">
+                <a href="#participation">公民科学</a>
+                <!-- 公民科学子菜单 -->
+                <div class="dropdown-content">
+                    <a href="record.html">我要记录</a>
+                    <a href="#contributions">我的贡献</a>
+                </div>
+            </li>
+            
+            <!-- 支持我们链接 -->
+            <li><a href="#support">支持我们</a></li>
+            
+            <!-- 登录/注册按钮 -->
+            <li><a href="#" id="auth-btn">登录/注册</a></li>
+            
+            <!-- 搜索功能容器 -->
+            <li class="search-container">
+                <!-- 搜索图标按钮 -->
+                <a href="#" id="search-btn"><i class="search-icon">🔍</i></a>
+                <!-- 搜索下拉框 -->
+                <div class="search-dropdown">
+                    <input type="text" id="search-input" placeholder="搜索绿地或物种...">
+                    <button id="search-submit">搜索</button>
+                </div>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- 主要内容区域 -->
+    <main>
+        <!-- 排行榜区块 -->
+        <section id="ranking">
+            <h2>绿地生物多样性榜单</h2>
+            
+            <!-- 排行榜控制面板 -->
+            <div class="ranking-controls">
+                <!-- 榜单类型选择器 -->
+                <select id="ranking-type" class="ranking-select">
+                    <option value="overall">综合榜单</option>
+                    <option value="birds">鸟类榜单</option>
+                    <option value="insects">昆虫榜单</option>
+                    <option value="plants">植物榜单</option>
+                </select>
+                
+                <!-- 时间范围选择器 -->
+                <div class="time-range">
+                    <span>时间跨度：</span>
+                    <!-- 开始年份选择 -->
+                    <select id="start-year" class="ranking-select">
+                        <option value="2020">2020年</option>
+                        <option value="2021">2021年</option>
+                        <option value="2022">2022年</option>
+                        <option value="2023">2023年</option>
+                        <option value="2024">2024年</option>
+                        <option value="2025" selected>2025年</option>
+                    </select>
+                    <span>至</span>
+                    <!-- 结束年份选择 -->
+                    <select id="end-year" class="ranking-select">
+                        <option value="2020">2020年</option>
+                        <option value="2021">2021年</option>
+                        <option value="2022">2022年</option>
+                        <option value="2023">2023年</option>
+                        <option value="2024">2024年</option>
+                        <option value="2025" selected>2025年</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 排行榜表格容器 -->
+            <div class="ranking-table-container">
+                <div class="ranking-table-wrapper">
+                    <!-- 排行榜数据表格 -->
+                    <table id="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>绿地名称</th>
+                            <th>物种总数</th>
+                            <th>鸟种数</th>
+                            <th>昆虫数</th>
+                            <th>植物数</th>
+                            <th>乔木数</th>
+                            <th>持续时间(年)</th>
+                            <th>面积(公顷)</th>
+                            <th>数据来源</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 前10名数据将通过JavaScript动态加载 -->
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 数据来源说明 -->
+            <div class="data-source">
+                <p>[1] 中央公园2025年生态监测报告</p>
+                <p>[2] 西山绿地生物多样性调查(2025)</p>
+                <p>[3] 南湖生态园年度报告(2025)</p>
+                <p>[4] 北城森林公园监测数据</p>
+                <p>[5] 东郊湿地生态调查报告</p>
+            </div>
+        </section>
+
+
+        <section id="species">
+            <h2>常见物种</h2>
+            <div class="species-grid">
+                <div class="species-card">
+                    <h3>鸟类</h3>
+                    <p>麻雀、白头鹎、乌鸫等</p>
+                </div>
+                <div class="species-card">
+                    <h3>昆虫</h3>
+                    <p>蜜蜂、蝴蝶、蜻蜓等</p>
+                </div>
+                <div class="species-card">
+                    <h3>植物</h3>
+                    <p>银杏、香樟、月季等</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="protection" style="scroll-margin-top: 70px;">
+            <h2>保护措施</h2>
+            <ol>
+                <li>减少农药使用，采用生态防治</li>
+                <li>保留枯木和落叶，为小动物提供栖息地</li>
+                <li>种植本地物种，避免外来入侵种</li>
+                <li>建立生态廊道连接分散绿地</li>
+            </ol>
+            <button id="report-btn">报告生物发现</button>
+        </section>
+        
+        <section id="map">
+            <h2>绿地分布地图</h2>
+            <div id="map-container" style="height:500px;"></div>
+        </section>
+
+        <!-- eBird查询模块 -->
+        <section id="ebird-data">
+            <h2>eBird 鸟类数据分析</h2>
+            <div class="ebird-controls">
+                <div class="control-group">
+                    <label for="location-input">绿地名称:</label>
+                    <input type="text" id="location-input" class="ebird-input" placeholder="请输入绿地名称">
+                    <button id="add-location" class="ebird-btn small">添加</button>
+                </div>
+                
+                <div class="control-group">
+                    <label for="data-range">数据范围:</label>
+                    <select id="data-range" class="ebird-select">
+                        <option value="7">最近7天</option>
+                        <option value="30" selected>最近30天</option>
+                        <option value="90">最近3个月</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="year-comparison">年度对比:</label>
+                    <select id="year-comparison" class="ebird-select">
+                        <option value="">选择对比年份</option>
+                        <option value="2023,2024">2023 vs 2024</option>
+                        <option value="2022,2023,2024">2022-2024</option>
+                        <option value="2021,2022,2023,2024">2021-2024</option>
+                    </select>
+                </div>
+                
+                <button id="fetch-ebird-data" class="ebird-btn">获取数据</button>
+                <button id="clear-cache" class="ebird-btn secondary">清除缓存</button>
+            </div>
+            
+            <div id="ebird-loading" class="loading-indicator" style="display: none;">
+                <div class="spinner"></div>
+                <p>正在从eBird获取数据，请稍候...</p>
+            </div>
+            
+            <div id="ebird-results" class="ebird-results" style="display: none;">
+                <div class="results-summary">
+                    <div class="summary-card">
+                        <h3>总计物种数</h3>
+                        <div class="summary-number" id="total-species">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>观察记录数</h3>
+                        <div class="summary-number" id="total-observations">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>热点地区数</h3>
+                        <div class="summary-number" id="total-hotspots">0</div>
+                    </div>
+                </div>
+                
+                <div class="results-tabs">
+                    <button class="tab-btn active" data-tab="species-list">物种清单</button>
+                    <button class="tab-btn" data-tab="location-stats">地点统计</button>
+                    <button class="tab-btn" data-tab="yearly-trend">年度趋势</button>
+                </div>
+                
+                <div id="species-list" class="tab-content active">
+                    <h3>鸟类物种清单</h3>
+                    <div class="species-table-container">
+                        <table id="species-table" class="ebird-table">
+                            <thead>
+                                <tr>
+                                    <th>中文名</th>
+                                    <th>学名</th>
+                                    <th>观察次数</th>
+                                    <th>观察地点数</th>
+                                    <th>首次观察</th>
+                                    <th>最近观察</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="location-stats" class="tab-content">
+                    <h3>观察地点统计</h3>
+                    <div class="location-table-container">
+                        <table id="location-table" class="ebird-table">
+                            <thead>
+                                <tr>
+                                    <th>地点名称</th>
+                                    <th>物种数量</th>
+                                    <th>观察记录数</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="yearly-trend" class="tab-content">
+                    <h3>年度趋势分析</h3>
+                    <div id="trend-chart" class="trend-chart">
+                        <p>选择年度对比选项并获取数据以查看趋势图</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="data-source">
+                <p>数据来源: <a href="https://ebird.org" target="_blank">eBird - Cornell Lab of Ornithology</a></p>
+                <p>最后更新: <span id="last-update">未获取数据</span></p>
+            </div>
+        </section>
+
+        <!-- eBird查询模块 -->
+        <section id="ebird-data">
+            <h2>eBird 鸟类数据分析</h2>
+            <div class="ebird-controls">
+                <div class="control-group">
+                    <label for="location-input">绿地名称:</label>
+                    <input type="text" id="location-input" class="ebird-input" placeholder="请输入绿地名称">
+                    <button id="add-location" class="ebird-btn small">添加</button>
+                </div>
+                
+                <div class="control-group">
+                    <label for="data-range">数据范围:</label>
+                    <select id="data-range" class="ebird-select">
+                        <option value="7">最近7天</option>
+                        <option value="30" selected>最近30天</option>
+                        <option value="90">最近3个月</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="year-comparison">年度对比:</label>
+                    <select id="year-comparison" class="ebird-select">
+                        <option value="">选择对比年份</option>
+                        <option value="2023,2024">2023 vs 2024</option>
+                        <option value="2022,2023,2024">2022-2024</option>
+                        <option value="2021,2022,2023,2024">2021-2024</option>
+                    </select>
+                </div>
+                
+                <button id="fetch-ebird-data" class="ebird-btn">获取数据</button>
+                <button id="clear-cache" class="ebird-btn secondary">清除缓存</button>
+            </div>
+            
+            <div id="ebird-loading" class="loading-indicator" style="display: none;">
+                <div class="spinner"></div>
+                <p>正在从eBird获取数据，请稍候...</p>
+            </div>
+            
+            <div id="ebird-results" class="ebird-results" style="display: none;">
+                <div class="results-summary">
+                    <div class="summary-card">
+                        <h3>总计物种数</h3>
+                        <div class="summary-number" id="total-species">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>观察记录数</h3>
+                        <div class="summary-number" id="total-observations">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>热点地区数</h3>
+                        <div class="summary-number" id="total-hotspots">0</div>
+                    </div>
+                </div>
+                
+                <div class="results-tabs">
+                    <button class="tab-btn active" data-tab="species-list">物种清单</button>
+                    <button class="tab-btn" data-tab="location-stats">地点统计</button>
+                    <button class="tab-btn" data-tab="yearly-trend">年度趋势</button>
+                </div>
+                
+                <div id="species-list" class="tab-content active">
+                    <h3>鸟类物种清单</h3>
+                    <div class="species-table-container">
+                        <table id="species-table" class="ebird-table">
+                            <thead>
+                                <tr>
+                                    <th>中文名</th>
+                                    <th>学名</th>
+                                    <th>观察次数</th>
+                                    <th>观察地点数</th>
+                                    <th>首次观察</th>
+                                    <th>最近观察</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="location-stats" class="tab-content">
+                    <h3>观察地点统计</h3>
+                    <div class="location-table-container">
+                        <table id="location-table" class="ebird-table">
+                            <thead>
+                                <tr>
+                                    <th>地点名称</th>
+                                    <th>物种数量</th>
+                                    <th>观察记录数</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="yearly-trend" class="tab-content">
+                    <h3>年度趋势分析</h3>
+                    <div id="trend-chart" class="trend-chart">
+                        <p>选择年度对比选项并获取数据以查看趋势图</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="data-source">
+                <p>数据来源: <a href="https://ebird.org" target="_blank">eBird - Cornell Lab of Ornithology</a></p>
+                <p>最后更新: <span id="last-update">未获取数据</span></p>
+            </div>
+        </section>
+        
+
+
+        <section id="participation">
+            <h2>公众参与</h2>
+            <p>欢迎加入我们的城市绿地保护行动：</p>
+            <ul>
+                <li>参与每月一次的绿地生物多样性调查</li>
+                <li>报告您发现的珍稀物种</li>
+                <li>参加志愿者植树活动</li>
+                <li>参与社区生态讲座</li>
+            </ul>
+            <button id="join-btn">立即报名</button>
+        </section>
+
+        <section id="support">
+            <h2>支持我们</h2>
+            <p>您的支持将帮助我们更好地保护城市绿地：</p>
+            <div class="support-options">
+                <div class="support-card">
+                    <h3>捐款支持</h3>
+                    <p>资助我们的保护项目</p>
+                </div>
+                <div class="support-card">
+                    <h3>物资捐赠</h3>
+                    <p>捐赠生态监测设备</p>
+                </div>
+                <div class="support-card">
+                    <h3>企业合作</h3>
+                    <p>共建生态友好城市</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <p>© 2025 城市绿地生物多样性项目</p>
+    </footer>
+
+    <!-- 登录/注册模态框 -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">登录</button>
+                <button class="tab-btn" data-tab="register">注册</button>
+            </div>
+            
+            <div id="login-form" class="auth-form">
+                <h3>用户登录</h3>
+                <form>
+                    <div class="form-group">
+                        <label for="login-email">邮箱</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">密码</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="auth-submit">登录</button>
+                </form>
+            </div>
+            
+            <div id="register-form" class="auth-form" style="display:none;">
+                <h3>用户注册</h3>
+                <form>
+                    <div class="form-group">
+                        <label for="reg-name">用户名</label>
+                        <input type="text" id="reg-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">邮箱</label>
+                        <input type="email" id="reg-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">密码</label>
+                        <input type="password" id="reg-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-confirm">确认密码</label>
+                        <input type="password" id="reg-confirm" required>
+                    </div>
+                    <button type="submit" class="auth-submit">注册</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 导航栏滚动效果 ====================
+        // 监听页面滚动事件，实现导航栏的动态效果
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');           // 获取导航栏元素
+            const header = document.querySelector('header');     // 获取头部元素
+            const headerHeight = header.offsetHeight;            // 获取头部高度
+            
+            // 当滚动超过100px时，为导航栏添加'scrolled'样式类
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+            
+            // 当滚动超过header高度时，导航栏固定在顶部
+            if (window.scrollY >= headerHeight - nav.offsetHeight) {
+                nav.classList.add('fixed');                     // 添加固定定位样式
+            } else {
+                nav.classList.remove('fixed');                  // 移除固定定位样式
+            }
+        });
+
+        // ==================== 报告按钮功能 ====================
+        // 为"报告生物发现"按钮添加点击事件监听
+        document.getElementById('report-btn').addEventListener('click', function() {
+            const species = prompt('请输入您发现的物种名称:');  // 弹出输入框让用户输入物种名称
+            if (species) {                                      // 如果用户输入了内容
+                alert(`感谢您的报告！我们已记录 "${species}" 的发现。`);  // 显示感谢信息
+            }
+        });
+
+        // ==================== 天地图初始化 ====================
+        // 地图初始化函数
+        const initMap = () => {
+            // 创建地图实例，绑定到'map-container'元素
+            const map = new T.Map('map-container');
+            // 设置地图中心点（北京市中心）和缩放级别
+            map.centerAndZoom(new T.LngLat(116.404, 39.915), 12);
+            
+            // 添加地图控件
+            const control = new T.Control.Zoom();               // 创建缩放控件
+            map.addControl(control);                            // 将控件添加到地图上
+            
+            // 定义绿地坐标数据
+            const greenSpaces = [
+                {name: "中央公园", lng: 116.404, lat: 39.915},      // 中央公园坐标
+                {name: "西山绿地", lng: 116.184, lat: 39.935},      // 西山绿地坐标
+                {name: "南湖生态园", lng: 116.304, lat: 39.845},    // 南湖生态园坐标
+                {name: "北城森林公园", lng: 116.504, lat: 39.985},  // 北城森林公园坐标
+                {name: "东郊湿地", lng: 116.524, lat: 39.875}       // 东郊湿地坐标
+            ];
+            
+            // 遍历绿地数据，为每个绿地添加标记点
+            greenSpaces.forEach(space => {
+                // 创建标记点
+                const marker = new T.Marker(new T.LngLat(space.lng, space.lat));
+                // 创建信息窗口（点击标记时显示）
+                const infoWin = new T.InfoWindow();
+                infoWin.setContent(space.name);                 // 设置信息窗口内容为绿地名称
+                // 为标记点添加点击事件监听
+                marker.addEventListener("click", function(){
+                    marker.openInfoWindow(infoWin);             // 点击时打开信息窗口
+                });
+                map.addOverLay(marker);                         // 将标记点添加到地图上
+            });
+        };
+        
+        // 页面加载完成后初始化地图
+        window.addEventListener('load', function() {
+            // 优先尝试增强版地图
+            if (typeof initEnhancedMap === 'function') {
+                console.log('使用增强版地图');
+                initEnhancedMap();
+            } else {
+                console.log('回退到原版地图');
+                initMap();
+            }
+        });
+        
+        // ==================== eBird集成初始化 ====================
+        // 确保eBird模块正确加载和初始化
+        function initializeEBird() {
+            // 检查是否已存在eBird区域
+            if (!document.getElementById('ebird-data')) {
+                if (typeof eBirdIntegration !== 'undefined') {
+                    const ebirdIntegration = new eBirdIntegration();
+                    ebirdIntegration.init();
+                    console.log('eBird集成模块已启动');
+                } else {
+                    console.error('eBird模块加载失败，请检查脚本文件');
+                }
+            }
+        }
+
+        // 页面加载时尝试初始化
+        if (document.readyState === 'complete') {
+            initializeEBird();
+        } else {
+            window.addEventListener('load', initializeEBird);
+            document.addEventListener('DOMContentLoaded', initializeEBird);
+        }
+
+        // 添加重试机制，防止脚本加载延迟
+        let ebirdRetryCount = 0;
+        const maxRetries = 5;
+        const retryInterval = 500; // 0.5秒
+
+        const retryEBirdInitialization = setInterval(() => {
+            if (typeof eBirdIntegration !== 'undefined' || ebirdRetryCount >= maxRetries) {
+                clearInterval(retryEBirdInitialization);
+                if (typeof eBirdIntegration !== 'undefined') {
+                    initializeEBird();
+                }
+            }
+            ebirdRetryCount++;
+        }, retryInterval);
+
+        // ==================== 平滑滚动效果 ====================
+        // 为所有导航链接添加平滑滚动效果
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');         // 获取链接的href属性
+                // 只对页面内锚点链接应用平滑滚动（以#开头且目标元素存在）
+                if (href && href.startsWith('#') && document.querySelector(href)) {
+                    e.preventDefault();                         // 阻止默认的跳转行为
+                    document.querySelector(href).scrollIntoView({
+                        behavior: 'smooth'                      // 启用平滑滚动动画
+                    });
+                }
+            });
+        });
+
+        // ==================== 排行榜数据 ====================
+        // 获取动态排行榜数据
+        function getRankingData() {
+            // 如果数据管理器可用，使用动态数据
+            if (window.dataManager) {
+                const currentYear = new Date().getFullYear();
+                const dynamicData = window.dataManager.getRankingData('overall', 2020, currentYear);
+                
+                // 如果动态数据为空，使用默认示例数据
+                if (dynamicData.length === 0) {
+                    return getDefaultRankingData();
+                }
+                
+                return dynamicData;
+            }
+            
+            // 如果数据管理器不可用，使用默认数据
+            return getDefaultRankingData();
+        }
+        
+        // 默认示例数据
+        function getDefaultRankingData() {
+            return [
+                { name: "中央公园", species: 128, birds: 42, insects: 35, plants: 38, trees: 13, duration: 15, area: 340, source: "[1]", year: 2025 },
+                { name: "南湖生态园", species: 156, birds: 45, insects: 50, plants: 48, trees: 13, duration: 12, area: 420, source: "[3]", year: 2025 },
+                { name: "东郊湿地", species: 112, birds: 38, insects: 32, plants: 30, trees: 12, duration: 10, area: 280, source: "[5]", year: 2025 },
+                { name: "西山绿地", species: 95, birds: 28, insects: 30, plants: 25, trees: 12, duration: 8, area: 180, source: "[2]", year: 2025 },
+                { name: "北城森林公园", species: 78, birds: 25, insects: 20, plants: 22, trees: 11, duration: 6, area: 150, source: "[4]", year: 2025 },
+                { name: "滨江公园", species: 105, birds: 35, insects: 28, plants: 32, trees: 10, duration: 9, area: 200, source: "[6]", year: 2025 },
+                { name: "湿地公园", species: 118, birds: 40, insects: 30, plants: 35, trees: 13, duration: 11, area: 250, source: "[7]", year: 2025 },
+                { name: "生态公园", species: 92, birds: 30, insects: 25, plants: 28, trees: 9, duration: 7, area: 180, source: "[8]", year: 2025 },
+                { name: "森林公园", species: 135, birds: 42, insects: 40, plants: 40, trees: 13, duration: 14, area: 380, source: "[9]", year: 2025 },
+                { name: "城市公园", species: 88, birds: 28, insects: 22, plants: 25, trees: 13, duration: 8, area: 150, source: "[10]", year: 2025 }
+            ];
+        }
+        
+        // 初始化排行榜数据
+        const rankingData = getRankingData();
+
+        // ==================== 排行榜渲染函数 ====================
+        // 渲染排行榜表格数据
+        function renderRankingTable(data) {
+            const tbody = document.querySelector('#ranking-table tbody');  // 获取表格体元素
+            // 使用map方法将数据转换为HTML表格行，然后合并为字符串
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td>${item.name}</td>        <!-- 绿地名称 -->
+                    <td>${item.species}</td>     <!-- 物种总数 -->
+                    <td>${item.birds}</td>       <!-- 鸟类数量 -->
+                    <td>${item.insects}</td>     <!-- 昆虫数量 -->
+                    <td>${item.plants}</td>      <!-- 植物数量 -->
+                    <td>${item.trees}</td>       <!-- 乔木数量 -->
+                    <td>${item.duration}</td>    <!-- 持续时间 -->
+                    <td>${item.area}</td>        <!-- 面积 -->
+                    <td>${item.source}</td>      <!-- 数据来源 -->
+                </tr>
+            `).join('');
+        }
+
+        // 页面加载时初始化排行榜显示
+        renderRankingTable(rankingData);
+
+        // ==================== 表头排序功能 ====================
+        const sortDirections = {};                                    // 存储各列的排序方向状态
+        const tableHeaders = document.querySelectorAll('#ranking-table th');  // 获取所有表头元素
+        
+        // 为每个表头添加点击排序功能
+        tableHeaders.forEach(header => {
+            header.style.cursor = 'pointer';                          // 设置鼠标指针为可点击状态
+            
+            // 添加点击事件监听
+            header.addEventListener('click', () => {
+                const column = header.textContent;                    // 获取表头文本内容
+                // 定义列名与数据字段的映射关系
+                const sortKey = {
+                    '绿地名称': 'name',
+                    '物种总数': 'species',
+                    '鸟种数': 'birds',
+                    '昆虫数': 'insects',
+                    '植物数': 'plants',
+                    '乔木数': 'trees',
+                    '持续时间(年)': 'duration',
+                    '面积(公顷)': 'area'
+                }[column];
+                
+                if (!sortKey) return;
+                
+                // 初始化排序方向为降序(如果未设置)
+                if (sortDirections[sortKey] === undefined) {
+                    sortDirections[sortKey] = true;
+                } else {
+                    // 切换排序方向
+                    sortDirections[sortKey] = !sortDirections[sortKey];
+                }
+                
+                // 执行排序
+                rankingData.sort((a, b) => {
+                    if (sortKey === 'name') {
+                        return sortDirections[sortKey] 
+                            ? a.name.localeCompare(b.name) 
+                            : b.name.localeCompare(a.name);
+                    } else {
+                        return sortDirections[sortKey] 
+                            ? b[sortKey] - a[sortKey] 
+                            : a[sortKey] - b[sortKey];
+                    }
+                });
+                
+                renderRankingTable(rankingData);
+            });
+        });
+
+        // ==================== 公众参与按钮功能 ====================
+        // 为"立即报名"按钮添加点击事件
+        document.getElementById('join-btn').addEventListener('click', function() {
+            const name = prompt('请输入您的姓名:');              // 弹出输入框获取用户姓名
+            if (name) {                                          // 如果用户输入了姓名
+                alert(`感谢 ${name} 的参与！我们将尽快与您联系。`);  // 显示感谢信息
+            }
+        });
+
+        // ==================== 登录/注册功能 ====================
+        // 获取相关DOM元素
+        const authModal = document.getElementById('auth-modal');     // 认证模态框
+        const authBtn = document.getElementById('auth-btn');         // 登录/注册按钮
+        const closeBtn = document.querySelector('.close');          // 关闭按钮
+        const tabBtns = document.querySelectorAll('.tab-btn');      // 标签页按钮
+        const authForms = document.querySelectorAll('.auth-form');  // 认证表单
+
+        // 打开模态框功能
+        authBtn.addEventListener('click', function(e) {
+            e.preventDefault();                                      // 阻止默认链接行为
+            authModal.style.display = 'block';                      // 显示模态框
+        });
+
+        // 关闭模态框功能
+        closeBtn.addEventListener('click', function() {
+            authModal.style.display = 'none';                       // 隐藏模态框
+        });
+
+        // 点击模态框外部区域关闭模态框
+        window.addEventListener('click', function(e) {
+            if (e.target === authModal) {                           // 如果点击的是模态框背景
+                authModal.style.display = 'none';                   // 隐藏模态框
+            }
+        });
+
+        // 登录/注册标签页切换功能
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 移除所有标签页的激活状态
+                tabBtns.forEach(b => b.classList.remove('active'));
+                // 为当前点击的标签页添加激活状态
+                this.classList.add('active');
+                
+                // 获取当前标签页对应的表单类型
+                const tab = this.getAttribute('data-tab');
+                // 隐藏所有表单
+                authForms.forEach(form => form.style.display = 'none');
+                // 显示对应的表单
+                document.getElementById(`${tab}-form`).style.display = 'block';
+            });
+        });
+
+        // ==================== 表单提交处理 ====================
+        // 登录表单提交处理
+        document.querySelector('#login-form form').addEventListener('submit', function(e) {
+            e.preventDefault();                                      // 阻止表单默认提交行为
+            const email = document.getElementById('login-email').value;     // 获取邮箱输入值
+            const password = document.getElementById('login-password').value; // 获取密码输入值
+            // 这里可以添加实际的登录逻辑（如API调用）
+            alert(`登录成功！欢迎回来 ${email}`);                    // 显示登录成功信息
+            authModal.style.display = 'none';                       // 关闭模态框
+        });
+
+        // 注册表单提交处理
+        document.querySelector('#register-form form').addEventListener('submit', function(e) {
+            e.preventDefault();                                      // 阻止表单默认提交行为
+            const name = document.getElementById('reg-name').value;         // 获取用户名输入值
+            const email = document.getElementById('reg-email').value;       // 获取邮箱输入值
+            const password = document.getElementById('reg-password').value; // 获取密码输入值
+            const confirm = document.getElementById('reg-confirm').value;   // 获取确认密码输入值
+            
+            // 验证两次密码输入是否一致
+            if (password !== confirm) {
+                alert('两次输入的密码不一致！');                     // 显示错误信息
+                return;                                              // 终止执行
+            }
+            
+            // 这里可以添加实际的注册逻辑（如API调用）
+            alert(`注册成功！欢迎 ${name}`);                        // 显示注册成功信息
+            authModal.style.display = 'none';                       // 关闭模态框
+        });
+
+        // ==================== 排行榜数据筛选和显示 ====================
+        // 根据用户选择的条件筛选并显示排行榜数据
+        function filterAndDisplayRankingData() {
+            const type = document.getElementById('ranking-type').value;      // 获取榜单类型
+            const startYear = parseInt(document.getElementById('start-year').value); // 获取开始年份
+            const endYear = parseInt(document.getElementById('end-year').value);     // 获取结束年份
+            
+            // 根据年份范围筛选数据
+            let filteredData = rankingData.filter(item => {
+                return item.year >= startYear && item.year <= endYear;      // 筛选指定年份范围的数据
+            });
+            
+            // 根据物种总数降序排序
+            filteredData.sort((a, b) => b.species - a.species);
+            
+            // 只取前10名数据
+            const top10Data = filteredData.slice(0, 10);
+            
+            // 定义不同榜单类型对应的数据列
+            const columns = {
+                overall: ['name', 'species', 'birds', 'insects', 'plants', 'trees', 'duration', 'area', 'source'],
+                birds: ['name', 'birds', 'species', 'duration', 'area', 'source'],
+                insects: ['name', 'insects', 'species', 'duration', 'area', 'source'],
+                plants: ['name', 'plants', 'trees', 'species', 'duration', 'area', 'source']
+            };
+            
+            // 定义不同榜单类型对应的表头文字
+            const headers = {
+                overall: ['绿地名称', '物种总数', '鸟种数', '昆虫数', '植物数', '乔木数', '持续时间(年)', '面积(公顷)', '数据来源'],
+                birds: ['绿地名称', '鸟种数', '物种总数', '持续时间(年)', '面积(公顷)', '数据来源'],
+                insects: ['绿地名称', '昆虫数', '物种总数', '持续时间(年)', '面积(公顷)', '数据来源'],
+                plants: ['绿地名称', '植物数', '乔木数', '物种总数', '持续时间(年)', '面积(公顷)', '数据来源']
+            };
+            
+            // 动态更新表头
+            const thead = document.querySelector('#ranking-table thead');
+            thead.innerHTML = `
+                <tr>
+                    ${headers[type].map(header => `<th>${header}</th>`).join('')}
+                </tr>
+            `;
+            
+            // 动态更新表格内容（只显示前10名）
+            const tbody = document.querySelector('#ranking-table tbody');
+            tbody.innerHTML = top10Data.map(item => `
+                <tr>
+                    ${columns[type].map(col => `<td>${item[col]}</td>`).join('')}
+                </tr>
+            `).join('');
+        }
+
+        // ==================== 事件监听器设置 ====================
+        // 榜单类型切换监听器
+        document.getElementById('ranking-type').addEventListener('change', filterAndDisplayRankingData);
+        
+        // 开始年份选择变化监听器
+        document.getElementById('start-year').addEventListener('change', function() {
+            const startYear = parseInt(this.value);                 // 获取选择的开始年份
+            const endYearSelect = document.getElementById('end-year'); // 获取结束年份选择器
+            const endYear = parseInt(endYearSelect.value);           // 获取当前结束年份
+            
+            // 确保结束年份不小于开始年份（逻辑校验）
+            if (endYear < startYear) {
+                endYearSelect.value = startYear;                     // 自动调整结束年份
+            }
+            
+            filterAndDisplayRankingData();                           // 重新筛选和显示数据
+        });
+        
+        // 结束年份选择变化监听器
+        document.getElementById('end-year').addEventListener('change', function() {
+            const endYear = parseInt(this.value);                   // 获取选择的结束年份
+            const startYearSelect = document.getElementById('start-year'); // 获取开始年份选择器
+            const startYear = parseInt(startYearSelect.value);      // 获取当前开始年份
+            
+            // 确保开始年份不大于结束年份（逻辑校验）
+            if (startYear > endYear) {
+                startYearSelect.value = endYear;                     // 自动调整开始年份
+            }
+            
+            filterAndDisplayRankingData();                           // 重新筛选和显示数据
+        });
+        
+        // 页面加载完成后初始化排行榜显示
+        filterAndDisplayRankingData();
+        
+        // ==================== 搜索功能 ====================
+        // 获取搜索相关的DOM元素
+        const searchBtn = document.getElementById('search-btn');         // 搜索按钮
+        const searchDropdown = document.querySelector('.search-dropdown'); // 搜索下拉框
+        const searchInput = document.getElementById('search-input');     // 搜索输入框
+        const searchSubmit = document.getElementById('search-submit');   // 搜索提交按钮
+        
+        // 搜索按钮点击事件 - 显示/隐藏搜索框
+        searchBtn.addEventListener('click', function(e) {
+            e.preventDefault();                                      // 阻止默认链接行为
+            searchDropdown.classList.toggle('active');              // 切换搜索框显示状态
+            // 如果搜索框显示，则自动聚焦到输入框
+            if (searchDropdown.classList.contains('active')) {
+                searchInput.focus();                                 // 聚焦搜索输入框
+            }
+        });
+        
+        // 点击页面其他地方关闭搜索框
+        document.addEventListener('click', function(e) {
+            // 如果点击的不是搜索容器内的元素，且搜索框是打开的
+            if (!e.target.closest('.search-container') && searchDropdown.classList.contains('active')) {
+                searchDropdown.classList.remove('active');          // 关闭搜索框
+            }
+        });
+        
+        // 搜索提交按钮点击事件
+        searchSubmit.addEventListener('click', function() {
+            performSearch();                                         // 执行搜索功能
+        });
+        
+        // 搜索输入框回车键监听
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {                                // 如果按下回车键
+                performSearch();                                     // 执行搜索功能
+            }
+        });
+        
+        // ==================== 搜索功能实现 ====================
+        // 执行搜索操作的核心函数
+        function performSearch() {
+            const searchTerm = searchInput.value.trim().toLowerCase(); // 获取并处理搜索关键词
+            if (searchTerm === '') {                                 // 如果搜索关键词为空
+                alert('请输入搜索内容');                             // 提示用户输入内容
+                return;                                              // 终止执行
+            }
+            
+            // 在排行榜数据中搜索匹配的绿地
+            const results = rankingData.filter(item => 
+                item.name.toLowerCase().includes(searchTerm)         // 不区分大小写的模糊匹配
+            );
+            
+            // 根据搜索结果显示不同信息
+            if (results.length > 0) {
+                // 找到匹配结果时显示数量和第一个匹配项
+                alert(`找到 ${results.length} 个匹配的绿地。第一个匹配: ${results[0].name}`);
+                // 这里可以实现更复杂的搜索结果展示，比如跳转到特定部分或显示搜索结果列表
+            } else {
+                alert('未找到匹配的结果');                          // 未找到结果时的提示
+            }
+            
+            // 搜索完成后自动关闭搜索框
+            searchDropdown.classList.remove('active');
+        }
+        
+        // ==================== 数据更新监听 ====================
+        // 监听记录更新事件
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'record-updated') {
+                // 重新加载排行榜数据
+                const updatedRankingData = getRankingData();
+                renderRankingTable(updatedRankingData);
+                
+                // 显示数据更新提示
+                showDataUpdateNotification();
+            }
+        });
+        
+        // 显示数据更新通知
+        function showDataUpdateNotification() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed; top: 80px; right: 20px; 
+                background: #38a169; color: white; padding: 1rem;
+                border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 1001; max-width: 300px; font-size: 0.9rem;
+            `;
+            notification.innerHTML = '✅ 榜单数据已更新！新记录已添加到统计中。';
+            
+            document.body.appendChild(notification);
+            
+            // 3秒后自动移除通知
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 500);
+            }, 3000);
+        }
+        
+        // 监听本地存储变化（跨页面数据同步）
+        window.addEventListener('storage', function(event) {
+            if (event.key === 'last-updated') {
+                // 重新加载排行榜数据
+                const updatedRankingData = getRankingData();
+                renderRankingTable(updatedRankingData);
+                
+                // 显示数据更新提示
+                showDataUpdateNotification();
+            }
+        });
+    </script>
+    
+    <!-- 引入数据管理器 -->
+    <script src="data-manager.js"></script>
+</body>
+</html>

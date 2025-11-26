@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eBird API 测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .test-btn {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        .test-btn:hover {
+            background: #1b5e20;
+        }
+        
+        .result-area {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        
+        .error {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        
+        .success {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>eBird API 功能测试</h1>
+    
+    <div class="test-container">
+        <h2>API连接测试</h2>
+        <button class="test-btn" onclick="testAPIConnection()">测试API连接</button>
+        <div id="connection-result" class="result-area"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>获取北京地区近期观察记录</h2>
+        <button class="test-btn" onclick="testRecentObservations()">获取近期数据</button>
+        <div id="recent-result" class="result-area"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>获取附近热点</h2>
+        <button class="test-btn" onclick="testNearbyHotspots()">获取热点数据</button>
+        <div id="hotspot-result" class="result-area"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>数据分析测试</h2>
+        <button class="test-btn" onclick="testDataAnalysis()">测试数据分析</button>
+        <div id="analysis-result" class="result-area"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>缓存功能测试</h2>
+        <button class="test-btn" onclick="testCache()">测试缓存</button>
+        <button class="test-btn" onclick="clearCache()">清除缓存</button>
+        <div id="cache-result" class="result-area"></div>
+    </div>
+
+    <!-- 引入eBird API模块 -->
+    <script src="ebird-api.js"></script>
+    
+    <script>
+        // 创建eBird API实例
+        const ebirdAPI = new eBirdAPI();
+        
+        // 测试API连接
+        async function testAPIConnection() {
+            const resultDiv = document.getElementById('connection-result');
+            resultDiv.innerHTML = '<div class="loading">正在测试API连接...</div>';
+            
+            try {
+                // 尝试获取北京地区的近期观察记录（只获取1条）
+                const testUrl = `${ebirdAPI.baseUrl}/data/obs/CN-11/recent?back=1&maxResults=1`;
+                const response = await fetch(testUrl, {
+                    headers: {
+                        'X-eBirdApiToken': ebirdAPI.apiKey,
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API连接成功!</div>
+                        <p>状态码: ${response.status}</p>
+                        <p>响应数据条数: ${data.length}</p>
+                        <p>API密钥: ${ebirdAPI.apiKey}</p>
+                        <p>测试时间: ${new Date().toLocaleString()}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">❌ API连接失败</div>
+                        <p>状态码: ${response.status}</p>
+                        <p>状态文本: ${response.statusText}</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ 连接错误</div>
+                    <p>错误信息: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // 测试获取近期观察记录
+        async function testRecentObservations() {
+            const resultDiv = document.getElementById('recent-result');
+            resultDiv.innerHTML = '<div class="loading">正在获取近期观察记录...</div>';
+            
+            try {
+                const observations = await ebirdAPI.getRecentObservations('CN-11', 7);
+                resultDiv.innerHTML = `
+                    <div class="success">✅ 成功获取近期观察记录</div>
+                    <p>记录总数: ${observations.length}</p>
+                    <p>获取时间: ${new Date().toLocaleString()}</p>
+                    <h4>前5条记录:</h4>
+                    <pre>${JSON.stringify(observations.slice(0, 5), null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ 获取失败</div>
+                    <p>错误信息: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // 测试获取附近热点
+        async function testNearbyHotspots() {
+            const resultDiv = document.getElementById('hotspot-result');
+            resultDiv.innerHTML = '<div class="loading">正在获取附近热点...</div>';
+            
+            try {
+                // 北京天安门坐标
+                const hotspots = await ebirdAPI.getNearbyHotspots(39.915, 116.404, 10);
+                resultDiv.innerHTML = `
+                    <div class="success">✅ 成功获取热点数据</div>
+                    <p>热点总数: ${hotspots.length}</p>
+                    <p>搜索范围: 10公里</p>
+                    <p>获取时间: ${new Date().toLocaleString()}</p>
+                    <h4>前3个热点:</h4>
+                    <pre>${JSON.stringify(hotspots.slice(0, 3), null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ 获取失败</div>
+                    <p>错误信息: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // 测试数据分析功能
+        async function testDataAnalysis() {
+            const resultDiv = document.getElementById('analysis-result');
+            resultDiv.innerHTML = '<div class="loading">正在测试数据分析...</div>';
+            
+            try {
+                const observations = await ebirdAPI.getRecentObservations('CN-11', 30);
+                const analysis = ebirdAPI.analyzeSpeciesData(observations);
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ 数据分析完成</div>
+                    <p>原始记录数: ${observations.length}</p>
+                    <p>总物种数: ${analysis.totalSpecies}</p>
+                    <p>有效观察记录: ${analysis.rawObservations}</p>
+                    <p>观察地点数: ${analysis.locationStats.length}</p>
+                    <p>分析时间: ${new Date().toLocaleString()}</p>
+                    <h4>前5个物种:</h4>
+                    <pre>${JSON.stringify(analysis.speciesList.slice(0, 5), null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ 分析失败</div>
+                    <p>错误信息: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // 测试缓存功能
+        async function testCache() {
+            const resultDiv = document.getElementById('cache-result');
+            resultDiv.innerHTML = '<div class="loading">正在测试缓存功能...</div>';
+            
+            try {
+                // 第一次请求（应该从API获取）
+                const start1 = Date.now();
+                await ebirdAPI.getRecentObservations('CN-11', 7);
+                const time1 = Date.now() - start1;
+                
+                // 第二次请求（应该从缓存获取）
+                const start2 = Date.now();
+                await ebirdAPI.getRecentObservations('CN-11', 7);
+                const time2 = Date.now() - start2;
+                
+                const cacheInfo = ebirdAPI.getCacheInfo();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ 缓存测试完成</div>
+                    <p>第一次请求耗时: ${time1}ms (从API获取)</p>
+                    <p>第二次请求耗时: ${time2}ms (从缓存获取)</p>
+                    <p>缓存条目数: ${cacheInfo.cacheSize}</p>
+                    <p>性能提升: ${((time1 - time2) / time1 * 100).toFixed(1)}%</p>
+                    <h4>缓存键列表:</h4>
+                    <pre>${JSON.stringify(cacheInfo.cacheKeys, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ 缓存测试失败</div>
+                    <p>错误信息: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // 清除缓存
+        function clearCache() {
+            ebirdAPI.clearCache();
+            const resultDiv = document.getElementById('cache-result');
+            resultDiv.innerHTML = `
+                <div class="success">✅ 缓存已清除</div>
+                <p>清除时间: ${new Date().toLocaleString()}</p>
+            `;
+        }
+        
+        // 页面加载时显示API信息
+        window.addEventListener('load', function() {
+            console.log('eBird API 测试页面已加载');
+            console.log('API密钥:', ebirdAPI.apiKey);
+            console.log('API基础URL:', ebirdAPI.baseUrl);
+        });
+    </script>
+</body>
+</html>

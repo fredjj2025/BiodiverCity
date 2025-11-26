@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保护措施 - 城市绿地生物多样性</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2e7d32, #4caf50);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        nav {
+            background-color: #1b5e20;
+            padding: 1rem;
+        }
+        
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        nav li {
+            margin: 0 1rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover {
+            color: #a5d6a7;
+        }
+
+        /* 下拉菜单容器样式 */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* 下拉菜单内容样式 */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+
+        /* 下拉菜单链接样式 */
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            background-color: #1b5e20;
+            color: white;
+        }
+
+        /* 下拉菜单链接悬停效果 */
+        .dropdown-content a:hover {
+            background-color: #2e7d32;
+        }
+
+        /* 下拉菜单显示控制 */
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        /* 搜索功能容器 */
+        .search-container {
+            position: relative;
+        }
+        
+        /* 搜索图标样式 */
+        .search-icon {
+            font-style: normal;
+            font-size: 1.2rem;
+        }
+        
+        /* 搜索下拉框样式 */
+        .search-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: white;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            width: 250px;
+        }
+        
+        /* 搜索下拉框激活状态 */
+        .search-dropdown.active {
+            display: flex;
+        }
+        
+        /* 搜索输入框样式 */
+        #search-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+        }
+        
+        /* 搜索提交按钮样式 */
+        #search-submit {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        section {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .protection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .protection-card {
+            background: #e8f5e9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #2e7d32;
+        }
+        
+        .protection-card h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        
+        .measures-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .measures-list li {
+            background: white;
+            margin: 0.5rem 0;
+            padding: 1rem;
+            border-radius: 4px;
+            border-left: 3px solid #4caf50;
+        }
+        
+        .back-btn {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+        
+        .back-btn:hover {
+            background: #1b5e20;
+        }
+        
+        footer {
+            background-color: #2e7d32;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border: 1px solid #4caf50;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>生物多样性保护措施</h1>
+        <p>共同守护城市生态多样性</p>
+    </header>
+    
+    <nav>
+        <ul>
+            <li class="dropdown">
+                <a href="index.html">榜单</a>
+                <div class="dropdown-content">
+                    <a href="index.html#overall-ranking">综合榜单</a>
+                    <a href="index.html#birds-ranking">鸟类榜单</a>
+                    <a href="index.html#insects-ranking">昆虫榜单</a>
+                    <a href="index.html#plants-ranking">植物榜单</a>
+                </div>
+            </li>
+            <li><a href="index.html#map">绿地地图</a></li>
+            <li class="dropdown">
+                <a href="index.html#species">物种多样性</a>
+                <div class="dropdown-content">
+                    <a href="index.html#birds-diversity">鸟类多样性</a>
+                    <a href="index.html#insects-diversity">昆虫多样性</a>
+                    <a href="index.html#plants-diversity">植物多样性</a>
+                    <a href="index.html#amphibians-diversity">两栖爬行动物</a>
+                    <a href="index.html#aquatic-diversity">游泳动物</a>
+                </div>
+            </li>
+            <li class="dropdown">
+                <a href="protection.html">保护措施</a>
+                <div class="dropdown-content">
+                    <a href="protection.html#protection-measures">生境管理</a>
+                    <a href="protection.html#community-involvement">社区参与</a>
+                    <a href="protection.html#future-plans">未来规划</a>
+                </div>
+            </li>
+            <li class="dropdown">
+                <a href="index.html#participation">公民科学</a>
+                <div class="dropdown-content">
+                    <a href="record.html">我要记录</a>
+                    <a href="index.html#contributions">我的贡献</a>
+                </div>
+            </li>
+            <li><a href="index.html#support">支持我们</a></li>
+            <li><a href="#" id="auth-btn">登录/注册</a></li>
+            <li class="search-container">
+                <a href="#" id="search-btn"><i class="search-icon">🔍</i></a>
+                <div class="search-dropdown">
+                    <input type="text" id="search-input" placeholder="搜索绿地或物种...">
+                    <button id="search-submit">搜索</button>
+                </div>
+            </li>
+        </ul>
+    </nav>
+    
+    <main>
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        
+        <section id="protection-overview">
+            <h2>保护措施概览</h2>
+            <div class="highlight-box">
+                <p>城市绿地生物多样性保护是一项系统性工程，需要政府、社区、企业和市民的共同参与。我们采用科学的管理方法和创新的保护策略，致力于维护和提升城市生态系统的健康与稳定。</p>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">85+</div>
+                    <p>保护措施</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">23+</div>
+                    <p>城市绿地</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">150+</div>
+                    <p>记录物种</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">1200+</div>
+                    <p>志愿者参与</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="protection-measures">
+            <h2>我们的保护措施</h2>
+            <div class="protection-grid">
+                <div class="protection-card">
+                    <h3>🌱 生境管理</h3>
+                    <ul class="measures-list">
+                        <li>减少农药使用，采用生态防治方法</li>
+                        <li>保留枯木和落叶，为小动物提供栖息地</li>
+                        <li>建立缓冲区，减少人为干扰</li>
+                        <li>定期监测土壤和水质状况</li>
+                    </ul>
+                </div>
+                
+                <div class="protection-card">
+                    <h3>🌿 植被保护</h3>
+                    <ul class="measures-list">
+                        <li>种植本地物种，避免外来入侵种</li>
+                        <li>建立种子库保存本地植物基因</li>
+                        <li>实施分区管理，保护珍稀植物</li>
+                        <li>控制游客活动范围和强度</li>
+                    </ul>
+                </div>
+                
+                <div class="protection-card">
+                    <h3>🦋 动物保护</h3>
+                    <ul class="measures-list">
+                        <li>建立野生动物救护中心</li>
+                        <li>设置动物通道和栖息设施</li>
+                        <li>控制流浪动物数量</li>
+                        <li>禁止捕猎和干扰野生动物</li>
+                    </ul>
+                </div>
+                
+                <div class="protection-card">
+                    <h3>🌊 水环境保护</h3>
+                    <ul class="measures-list">
+                        <li>建立雨水收集和净化系统</li>
+                        <li>保护湿地和水体生态系统</li>
+                        <li>控制水体污染源</li>
+                        <li>维护水生植物群落</li>
+                    </ul>
+                </div>
+                
+                <div class="protection-card">
+                    <h3>🔗 生态廊道</h3>
+                    <ul class="measures-list">
+                        <li>建立绿色廊道连接分散绿地</li>
+                        <li>设计动物迁徙通道</li>
+                        <li>种植连接性植被</li>
+                        <li>减少道路对生态的分割</li>
+                    </ul>
+                </div>
+                
+                <div class="protection-card">
+                    <h3>📊 科学监测</h3>
+                    <ul class="measures-list">
+                        <li>建立生物多样性监测网络</li>
+                        <li>使用现代技术进行生态调查</li>
+                        <li>定期发布生态状况报告</li>
+                        <li>建立生态数据库</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="community-involvement">
+            <h2>社区参与</h2>
+            <div class="highlight-box">
+                <h3>公众教育项目</h3>
+                <p>我们定期举办生态教育活动，提高市民的环保意识和参与度：</p>
+                <ul>
+                    <li>每月生态讲座和自然观察活动</li>
+                    <li>学校生态教育课程</li>
+                    <li>志愿者培训项目</li>
+                    <li>社区绿化指导</li>
+                </ul>
+            </div>
+            
+            <div class="protection-card">
+                <h3>志愿者行动</h3>
+                <p>加入我们的志愿者团队，共同保护城市绿地：</p>
+                <ul class="measures-list">
+                    <li>参与定期的生态调查和监测</li>
+                    <li>协助清理垃圾和维护环境</li>
+                    <li>参与植树造林活动</li>
+                    <li>宣传生态保护知识</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="future-plans">
+            <h2>未来规划</h2>
+            <div class="protection-grid">
+                <div class="protection-card">
+                    <h3>2025-2027 短期目标</h3>
+                    <ul class="measures-list">
+                        <li>完成所有主要绿地的生物多样性基线调查</li>
+                        <li>建立5条主要生态廊道</li>
+                        <li>培训500名社区生态志愿者</li>
+                        <li>实施10个生境恢复项目</li>
+                    </ul>
+                </div>
+                
+                <div class="protection-card">
+                    <h3>2027-2030 中期目标</h3>
+                    <ul class="measures-list">
+                        <li>城市绿地物种丰富度提升30%</li>
+                        <li>建立完整的城市生态网络</li>
+                        <li>实现零农药绿地管理</li>
+                        <li>建成智能生态监测系统</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <p>© 2025 城市绿地生物多样性项目 | 共建生态友好城市</p>
+    </footer>
+</body>
+</html>

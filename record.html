@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 页面基础信息设置 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我要记录 - 城市绿地生物多样性记录平台</title>
+    
+    <!-- 引入天地图API -->
+    <script type="text/javascript" src="https://api.tianditu.gov.cn/api?v=4.0&tk=您的天地图密钥"></script>
+    
+    <style>
+        /* ==================== 基础样式设置 ==================== */
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6; color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* ==================== 导航栏样式 ==================== */
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1rem 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+        }
+
+        nav ul {
+            list-style: none; display: flex;
+            justify-content: center; align-items: center;
+        }
+
+        nav li { margin: 0 1.5rem; }
+
+        nav a {
+            text-decoration: none; color: #333; font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover { color: #007bff; }
+
+        /* ==================== 主容器样式 ==================== */
+        .container {
+            max-width: 1000px; margin: 0 auto;
+            padding: 100px 20px 50px;
+        }
+
+        .page-header {
+            text-align: center; margin-bottom: 3rem; color: white;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem; margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .page-header p { font-size: 1.2rem; opacity: 0.9; }
+
+        /* ==================== 记录表单样式 ==================== */
+        .record-form {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px; padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem; padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-section:last-child { border-bottom: none; }
+
+        .section-title {
+            font-size: 1.3rem; color: #2c5282; margin-bottom: 1rem;
+            font-weight: 600; display: flex; align-items: center;
+        }
+
+        .section-title::before {
+            content: "📝"; margin-right: 0.5rem;
+        }
+
+        /* ==================== 表单控件样式 ==================== */
+        .form-group { margin-bottom: 1.5rem; }
+
+        .form-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+        }
+
+        .form-row.three-col {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        label {
+            display: block; margin-bottom: 0.5rem;
+            font-weight: 500; color: #4a5568;
+        }
+
+        .required { color: #e53e3e; }
+
+        input[type="text"], input[type="number"], input[type="date"],
+        input[type="time"], input[type="email"], input[type="file"],
+        select, textarea {
+            width: 100%; padding: 0.75rem;
+            border: 2px solid #e2e8f0; border-radius: 8px;
+            font-size: 1rem; background: white;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+
+        textarea { resize: vertical; min-height: 100px; }
+
+        #map-container {
+            height: 300px; border: 2px solid #e2e8f0;
+            border-radius: 8px; margin-top: 0.5rem; overflow: hidden;
+        }
+
+        /* ==================== 照片上传区域样式 ==================== */
+        .photo-upload {
+            border: 2px dashed #cbd5e0; border-radius: 8px;
+            padding: 2rem; text-align: center; background: #f7fafc;
+            transition: all 0.3s ease; cursor: pointer;
+        }
+
+        .photo-upload:hover {
+            border-color: #4299e1; background: #ebf8ff;
+        }
+
+        .photo-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem; margin-top: 1rem;
+        }
+
+        .photo-item {
+            position: relative; border-radius: 8px; 
+            overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .photo-item img {
+            width: 100%; height: 150px; object-fit: cover;
+        }
+
+        .photo-remove {
+            position: absolute; top: 5px; right: 5px;
+            background: rgba(239, 68, 68, 0.9); color: white;
+            border: none; border-radius: 50%;
+            width: 24px; height: 24px; cursor: pointer; font-size: 12px;
+        }
+
+        /* ==================== 按钮样式 ==================== */
+        .btn-group {
+            display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem; border: none; border-radius: 8px;
+            font-size: 1rem; font-weight: 500; cursor: pointer;
+            transition: all 0.3s ease; text-decoration: none;
+            display: inline-block; text-align: center;
+        }
+
+        .btn-primary {
+            background: #4299e1; color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3182ce; transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #718096; color: white;
+        }
+
+        .btn-secondary:hover { background: #4a5568; }
+
+        .success-message {
+            background: #c6f6d5; color: #25543e; padding: 1rem;
+            border-left: 4px solid #38a169; border-radius: 4px;
+            margin-bottom: 1rem; display: none;
+        }
+
+        /* ==================== 记录类别选择样式 ==================== */
+        .category-card {
+            background: white; border: 2px solid #e2e8f0;
+            border-radius: 12px; padding: 2rem; cursor: pointer;
+            transition: all 0.3s ease; text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .category-card:hover {
+            border-color: #4299e1; transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .category-icon {
+            font-size: 3rem; margin-bottom: 1rem;
+        }
+
+        .category-card h3 {
+            font-size: 1.3rem; color: #2c5282; margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .category-card p {
+            color: #666; line-height: 1.6; margin-bottom: 1.5rem;
+        }
+
+        .category-card ul {
+            list-style: none; padding: 0; margin: 0;
+        }
+
+        .category-card li {
+            color: #4a5568; padding: 0.3rem 0;
+            font-size: 0.9rem;
+        }
+
+        .category-card li::before {
+            content: "✓"; color: #38a169; font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 768px) {
+            .form-row, .form-row.three-col {
+                grid-template-columns: 1fr;
+            }
+            .container { padding: 80px 15px 30px; }
+            .page-header h1 { font-size: 2rem; }
+            .record-form { padding: 1.5rem; }
+            
+            /* 类别选择卡片在移动端单列显示 */
+            #category-selection .form-section > div {
+                grid-template-columns: 1fr !important;
+            }
+            
+            .category-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ==================== 导航栏 ==================== -->
+    <nav>
+        <!-- 导航菜单列表 -->
+        <ul>
+            <!-- 榜单链接 -->
+            <li><a href="index.html#ranking">榜单</a></li>
+            
+            <!-- 绿地地图链接 -->
+            <li><a href="index.html#map">绿地地图</a></li>
+            
+            <!-- 物种多样性链接 -->
+            <li><a href="index.html#species">物种多样性</a></li>
+            
+            <!-- 保护措施链接 -->
+            <li><a href="protection.html">保护措施</a></li>
+            
+            <!-- 公民科学链接 -->
+            <li><a href="index.html#participation">公民科学</a></li>
+            
+            <!-- 支持我们链接 -->
+            <li><a href="index.html#support">支持我们</a></li>
+            
+            <!-- 登录/注册按钮 -->
+            <li><a href="#" id="auth-btn">登录/注册</a></li>
+            
+            <!-- 搜索功能容器 -->
+            <li class="search-container">
+                <!-- 搜索图标按钮 -->
+                <a href="#" id="search-btn"><i class="search-icon">🔍</i></a>
+                <!-- 搜索下拉框 -->
+                <div class="search-dropdown">
+                    <input type="text" id="search-input" placeholder="搜索绿地或物种...">
+                    <button id="search-submit">搜索</button>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- ==================== 主容器 ==================== -->
+    <div class="container">
+        <div class="page-header">
+            <h1>生物多样性记录</h1>
+            <p>我们的城市充满了自然故事，记录，就是守护</p>
+        </div>
+
+        <div id="success-message" class="success-message">
+            记录提交成功！感谢您为生物多样性保护做出的贡献。
+        </div>
+
+        <!-- ==================== 记录类别选择 ==================== -->
+        <div class="record-form" id="category-selection">
+            <div class="form-section">
+                <h2 class="section-title">您好，守护者，请选择记录类型</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div class="category-card" onclick="selectCategory('observation')">
+                        <div class="category-icon">🔍</div>
+                        <h3>一次观察记录</h3>
+                        <p>记录您亲自进行的实地观察活动，包括观察到的物种、地点、时间等详细信息</p>
+                        <ul>
+                            <li>实地观察体验</li>
+                            <li>当前时间记录</li>
+                            <li>现场照片上传</li>
+                            <li>GPS定位信息</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory('literature')">
+                        <div class="category-icon">📚</div>
+                        <h3>一份文献记录</h3>
+                        <p>基于公开文献资料（学术期刊、调研报告等）录入的历史生物多样性数据</p>
+                        <ul>
+                            <li>文献资料引用</li>
+                            <li>历史时间段</li>
+                            <li>PDF文件上传</li>
+                            <li>文献链接提供</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 记录表单 ==================== -->
+        <form class="record-form" id="record-form" style="display: none;">
+            <!-- 返回选择按钮 -->
+            <div style="margin-bottom: 2rem;">
+                <button type="button" class="btn btn-secondary" onclick="backToSelection()">
+                    ← 重新选择记录类别
+                </button>
+            </div>
+
+            <!-- 基本信息区域 -->
+            <div class="form-section">
+                <h2 class="section-title">基本信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="observer-name">观察者姓名 <span class="required">*</span></label>
+                        <input type="text" id="observer-name" name="observerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="observer-email">联系邮箱</label>
+                        <input type="email" id="observer-email" name="observerEmail">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="observation-date">观察日期 <span class="required">*</span></label>
+                        <input type="date" id="observation-date" name="observationDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="observation-time">观察时间</label>
+                        <input type="time" id="observation-time" name="observationTime">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 位置信息区域 -->
+            <div class="form-section">
+                <h2 class="section-title">位置信息</h2>
+                <div class="form-group">
+                    <label for="location-name">绿地名称 <span class="required">*</span></label>
+                    <input type="text" id="location-name" name="locationName" required 
+                           placeholder="例如：福田红树林生态公园">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="latitude">纬度</label>
+                        <input type="number" id="latitude" name="latitude" step="any" 
+                               placeholder="例如：22.5329">
+                    </div>
+                    <div class="form-group">
+                        <label for="longitude">经度</label>
+                        <input type="number" id="longitude" name="longitude" step="any" 
+                               placeholder="例如：114.0261">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-secondary" onclick="getCurrentLocation()" 
+                            style="margin-bottom: 1rem;">📍 获取当前位置</button>
+                </div>
+                <div class="form-group">
+                    <label for="map">点击地图选择位置（可选）</label>
+                    <div id="map-container"></div>
+                </div>
+                <div class="form-group">
+                    <label for="habitat-description">栖息地描述</label>
+                    <textarea id="habitat-description" name="habitatDescription" 
+                              placeholder="描述观察地点的环境特征，如：湿地、树林、草地等"></textarea>
+                </div>
+            </div>
+
+            <!-- 物种信息区域 -->
+            <div class="form-section">
+                <h2 class="section-title">物种信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="species-category">物种类别 <span class="required">*</span></label>
+                        <select id="species-category" name="speciesCategory" required>
+                            <option value="">请选择</option>
+                            <option value="bird">鸟类</option>
+                            <option value="insect">昆虫</option>
+                            <option value="plant">植物</option>
+                            <option value="mammal">哺乳动物</option>
+                            <option value="reptile">爬行动物</option>
+                            <option value="amphibian">两栖动物</option>
+                            <option value="fish">鱼类</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="species-name">物种名称</label>
+                        <input type="text" id="species-name" name="speciesName" 
+                               placeholder="如果知道具体名称请填写">
+                    </div>
+                </div>
+                <div class="form-row three-col">
+                    <div class="form-group">
+                        <label for="individual-count">个体数量</label>
+                        <input type="number" id="individual-count" name="individualCount" min="1" 
+                               placeholder="观察到的个体数量">
+                    </div>
+                    <div class="form-group">
+                        <label for="life-stage">生命阶段</label>
+                        <select id="life-stage" name="lifeStage">
+                            <option value="">请选择</option>
+                            <option value="adult">成体</option>
+                            <option value="juvenile">幼体</option>
+                            <option value="egg">卵/种子</option>
+                            <option value="larva">幼虫/幼苗</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="behavior">行为描述</label>
+                        <input type="text" id="behavior" name="behavior" 
+                               placeholder="如：觅食、筑巢、迁徙等">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="species-description">物种描述</label>
+                    <textarea id="species-description" name="speciesDescription" 
+                              placeholder="详细描述观察到的物种外观特征、行为等"></textarea>
+                </div>
+            </div>
+
+            <!-- 环境信息区域 -->
+            <div class="form-section">
+                <h2 class="section-title">环境信息</h2>
+                <div class="form-row three-col">
+                    <div class="form-group">
+                        <label for="weather">天气状况</label>
+                        <select id="weather" name="weather">
+                            <option value="">请选择</option>
+                            <option value="sunny">晴天</option>
+                            <option value="cloudy">多云</option>
+                            <option value="overcast">阴天</option>
+                            <option value="rainy">雨天</option>
+                            <option value="foggy">雾天</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="temperature">温度（°C）</label>
+                        <input type="number" id="temperature" name="temperature" 
+                               placeholder="估算温度">
+                    </div>
+                    <div class="form-group">
+                        <label for="wind-level">风力等级</label>
+                        <select id="wind-level" name="windLevel">
+                            <option value="">请选择</option>
+                            <option value="0">0级（无风）</option>
+                            <option value="1">1级（软风）</option>
+                            <option value="2">2级（轻风）</option>
+                            <option value="3">3级（微风）</option>
+                            <option value="4">4级（和风）</option>
+                            <option value="5">5级以上（清风及以上）</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 照片上传区域（观察记录） -->
+            <div class="form-section" id="photo-section">
+                <h2 class="section-title">照片上传</h2>
+                <div class="form-group">
+                    <label for="photos">上传照片（支持多张，建议上传清晰的物种照片）</label>
+                    <div class="photo-upload" onclick="document.getElementById('photos').click()">
+                        <p>📷 点击此处选择照片</p>
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">
+                            支持 JPG、PNG 格式，单张不超过 5MB
+                        </p>
+                    </div>
+                    <input type="file" id="photos" name="photos" multiple accept="image/*" 
+                           style="display: none;" onchange="previewPhotos(this)">
+                    <div id="photo-preview" class="photo-preview"></div>
+                </div>
+            </div>
+
+            <!-- 文献信息区域（文献记录） -->
+            <div class="form-section" id="literature-section" style="display: none;">
+                <h2 class="section-title">文献信息</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="literature-title">文献标题 <span class="required">*</span></label>
+                        <input type="text" id="literature-title" name="literatureTitle" 
+                               placeholder="请输入文献的完整标题">
+                    </div>
+                    <div class="form-group">
+                        <label for="literature-authors">作者</label>
+                        <input type="text" id="literature-authors" name="literatureAuthors" 
+                               placeholder="请输入文献作者，多个作者用逗号分隔">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="literature-journal">期刊/来源</label>
+                        <input type="text" id="literature-journal" name="literatureJournal" 
+                               placeholder="期刊名称、公众号、网站等">
+                    </div>
+                    <div class="form-group">
+                        <label for="literature-year">发表年份</label>
+                        <input type="number" id="literature-year" name="literatureYear" 
+                               min="1900" max="2030" placeholder="例如：2023">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="study-start-date">研究起始时间</label>
+                        <input type="date" id="study-start-date" name="studyStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="study-end-date">研究结束时间</label>
+                        <input type="date" id="study-end-date" name="studyEndDate">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="literature-url">文献链接</label>
+                    <input type="url" id="literature-url" name="literatureUrl" 
+                           placeholder="如果有在线链接，请提供完整URL">
+                </div>
+
+                <div class="form-group">
+                    <label for="literature-file">上传文献PDF <span class="required">*</span></label>
+                    <div class="photo-upload" onclick="document.getElementById('literature-file').click()">
+                        <p>📄 点击此处选择PDF文件</p>
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">
+                            支持 PDF 格式，文件不超过 20MB
+                        </p>
+                    </div>
+                    <input type="file" id="literature-file" name="literatureFile" 
+                           accept=".pdf" style="display: none;" onchange="previewLiteratureFile(this)">
+                    <div id="literature-file-preview"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="data-extraction-notes">数据提取说明</label>
+                    <textarea id="data-extraction-notes" name="dataExtractionNotes" 
+                              placeholder="请描述您从文献中提取的生物多样性数据的具体内容和页码位置"></textarea>
+                </div>
+            </div>
+
+            <!-- 备注信息区域 -->
+            <div class="form-section">
+                <h2 class="section-title">备注信息</h2>
+                <div class="form-group">
+                    <label for="additional-notes">其他备注</label>
+                    <textarea id="additional-notes" name="additionalNotes" 
+                              placeholder="任何您认为重要的补充信息"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="data-sharing" name="dataSharing" checked>
+                        我同意将此记录用于科学研究和生物多样性保护工作
+                    </label>
+                </div>
+            </div>
+
+            <!-- 按钮组 -->
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">重置表单</button>
+                <button type="submit" class="btn btn-primary">提交记录</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 引入数据管理器 -->
+    <script src="data-manager.js"></script>
+    
+    <!-- 引入JavaScript功能文件 -->
+    <script src="record.js"></script>
+</body>
+</html>
