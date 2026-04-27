@@ -68,6 +68,111 @@ class eBirdIntegration {
     getEBirdHTML() {
         return `
             <h2>eBird 鸟类数据分析</h2>
+            <div class="ebird-controls">
+                <div class="control-group">
+                    <label for="location-input">绿地名称:</label>
+                    <input type="text" id="location-input" class="ebird-input" placeholder="请输入绿地名称">
+                    <button id="add-location" class="ebird-btn small">添加</button>
+                </div>
+
+                <div class="control-group">
+                    <label for="data-range">数据范围:</label>
+                    <select id="data-range" class="ebird-select">
+                        <option value="7">最近7天</option>
+                        <option value="30" selected>最近30天</option>
+                        <option value="90">最近3个月</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="year-comparison">年度对比:</label>
+                    <select id="year-comparison" class="ebird-select">
+                        <option value="">选择对比年份</option>
+                        <option value="2023,2024">2023 vs 2024</option>
+                        <option value="2022,2023,2024">2022-2024</option>
+                        <option value="2021,2022,2023,2024">2021-2024</option>
+                    </select>
+                </div>
+
+                <button id="fetch-ebird-data" class="ebird-btn">获取数据</button>
+                <button id="clear-cache" class="ebird-btn secondary">清除缓存</button>
+            </div>
+
+            <div id="ebird-loading" class="loading-indicator" style="display: none;">
+                <div class="spinner"></div>
+                <p>正在从eBird获取数据，请稍候...</p>
+            </div>
+
+            <div id="ebird-results" class="ebird-results" style="display: none;">
+                <div class="results-summary">
+                    <div class="summary-card">
+                        <h3>总计物种数</h3>
+                        <div class="summary-number" id="total-species">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>观察记录数</h3>
+                        <div class="summary-number" id="total-observations">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>热点地区数</h3>
+                        <div class="summary-number" id="total-hotspots">0</div>
+                    </div>
+                </div>
+
+                <div class="results-tabs">
+                    <button class="tab-btn active" data-tab="species-list">物种清单</button>
+                    <button class="tab-btn" data-tab="location-stats">地点统计</button>
+                    <button class="tab-btn" data-tab="yearly-trend">年度趋势</button>
+                </div>
+
+                <div id="species-list" class="tab-content active">
+                    <h3>鸟类物种清单</h3>
+                    <div class="species-table-container">
+                        <table id="species-table" class="ebird-table">
+                            <thead>
+                                <tr>
+                                    <th>中文名</th>
+                                    <th>学名</th>
+                                    <th>观察次数</th>
+                                    <th>观察地点数</th>
+                                    <th>首次观察</th>
+                                    <th>最近观察</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="location-stats" class="tab-content">
+                    <h3>观察地点统计</h3>
+                    <div class="location-table-container">
+                        <table id="location-table" class="ebird-table">
+                            <thead>
+                                <tr>
+                                    <th>地点名称</th>
+                                    <th>物种数量</th>
+                                    <th>观察记录数</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="yearly-trend" class="tab-content">
+                    <h3>年度趋势分析</h3>
+                    <div id="trend-chart" class="trend-chart">
+                        <p>选择年度对比选项并获取数据以查看趋势图</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-source">
+                <p>数据来源: <a href="https://ebird.org" target="_blank">eBird - Cornell Lab of Ornithology</a></p>
+                <p>最后更新: <span id="last-update">未获取数据</span></p>
+            </div>
+        `;
     }
 
     /**
@@ -152,121 +257,170 @@ class eBirdIntegration {
     /**
      * 从eBird获取数据
      */
-    fetchEBirdData(location, days) {
-        // 实现数据获取逻辑
-        console.log(`获取${location}的${days}天数据`);
+    async fetchEBirdData(location, days) {
+        // 委托给 ebird-functions.js 中扩展的方法
+        if (typeof this.fetchData === 'function') {
+            await this.fetchData();
+        } else {
+            console.log(`获取${location}的${days}天数据`);
+        }
     }
     
     /**
      * 添加eBird样式
      */
     addEBirdStyles() {
-        // 实现样式添加逻辑
-    }
-            <div class="ebird-controls">
-                <div class="control-group">
-                    <label for="location-input">绿地名称:</label>
-                    <input type="text" id="location-input" class="ebird-input" placeholder="请输入绿地名称">
-                    <button id="add-location" class="ebird-btn small">添加</button>
-                </div>
+        // eBird模块样式已在主样式表中定义，此处可添加模块特有样式
+        if (!document.getElementById('ebird-extra-styles')) {
+            const style = document.createElement('style');
+            style.id = 'ebird-extra-styles';
+            style.textContent = `
+                /* eBird模块增强样式 */
+                .ebird-controls {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 1rem;
+                    padding: 1rem;
+                    background: #f8f9fa;
+                    border-radius: 8px;
+                    margin-bottom: 1rem;
+                }
                 
-                <div class="control-group">
-                    <label for="data-range">数据范围:</label>
-                    <select id="data-range" class="ebird-select">
-                        <option value="7">最近7天</option>
-                        <option value="30" selected>最近30天</option>
-                        <option value="90">最近3个月</option>
-                    </select>
-                </div>
+                .control-group {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                }
                 
-                <div class="control-group">
-                    <label for="year-comparison">年度对比:</label>
-                    <select id="year-comparison" class="ebird-select">
-                        <option value="">选择对比年份</option>
-                        <option value="2023,2024">2023 vs 2024</option>
-                        <option value="2022,2023,2024">2022-2024</option>
-                        <option value="2021,2022,2023,2024">2021-2024</option>
-                    </select>
-                </div>
+                .control-group label {
+                    font-weight: 500;
+                    color: #333;
+                }
                 
-                <button id="fetch-ebird-data" class="ebird-btn">获取数据</button>
-                <button id="clear-cache" class="ebird-btn secondary">清除缓存</button>
-            </div>
-            
-            <div id="ebird-loading" class="loading-indicator" style="display: none;">
-                <div class="spinner"></div>
-                <p>正在从eBird获取数据，请稍候...</p>
-            </div>
-            
-            <div id="ebird-results" class="ebird-results" style="display: none;">
-                <div class="results-summary">
-                    <div class="summary-card">
-                        <h3>总计物种数</h3>
-                        <div class="summary-number" id="total-species">0</div>
-                    </div>
-                    <div class="summary-card">
-                        <h3>观察记录数</h3>
-                        <div class="summary-number" id="total-observations">0</div>
-                    </div>
-                    <div class="summary-card">
-                        <h3>热点地区数</h3>
-                        <div class="summary-number" id="total-hotspots">0</div>
-                    </div>
-                </div>
+                .ebird-input, .ebird-select {
+                    padding: 0.5rem;
+                    border: 1px solid #ddd;
+                    border-radius: 4px;
+                    font-size: 0.9rem;
+                }
                 
-                <div class="results-tabs">
-                    <button class="tab-btn active" data-tab="species-list">物种清单</button>
-                    <button class="tab-btn" data-tab="location-stats">地点统计</button>
-                    <button class="tab-btn" data-tab="yearly-trend">年度趋势</button>
-                </div>
+                .ebird-btn {
+                    background: #2e7d32;
+                    color: white;
+                    border: none;
+                    padding: 0.5rem 1rem;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    transition: background 0.3s;
+                }
                 
-                <div id="species-list" class="tab-content active">
-                    <h3>鸟类物种清单</h3>
-                    <div class="species-table-container">
-                        <table id="species-table" class="ebird-table">
-                            <thead>
-                                <tr>
-                                    <th>中文名</th>
-                                    <th>学名</th>
-                                    <th>观察次数</th>
-                                    <th>观察地点数</th>
-                                    <th>首次观察</th>
-                                    <th>最近观察</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
+                .ebird-btn:hover {
+                    background: #1b5e20;
+                }
                 
-                <div id="location-stats" class="tab-content">
-                    <h3>观察地点统计</h3>
-                    <div class="location-table-container">
-                        <table id="location-table" class="ebird-table">
-                            <thead>
-                                <tr>
-                                    <th>地点名称</th>
-                                    <th>物种数量</th>
-                                    <th>观察记录数</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
+                .ebird-btn.secondary {
+                    background: #666;
+                }
                 
-                <div id="yearly-trend" class="tab-content">
-                    <h3>年度趋势分析</h3>
-                    <div id="trend-chart" class="trend-chart">
-                        <p>选择年度对比选项并获取数据以查看趋势图</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="data-source">
-                <p>数据来源: <a href="https://ebird.org" target="_blank">eBird - Cornell Lab of Ornithology</a></p>
-                <p>最后更新: <span id="last-update">未获取数据</span></p>
-            </div>
-        `;
+                .ebird-btn.secondary:hover {
+                    background: #444;
+                }
+                
+                .ebird-btn.small {
+                    padding: 0.3rem 0.6rem;
+                    font-size: 0.8rem;
+                }
+                
+                .loading-indicator {
+                    text-align: center;
+                    padding: 2rem;
+                }
+                
+                .spinner {
+                    width: 40px;
+                    height: 40px;
+                    border: 4px solid #e8f5e9;
+                    border-top-color: #2e7d32;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                    margin: 0 auto 1rem;
+                }
+                
+                @keyframes spin {
+                    to { transform: rotate(360deg); }
+                }
+                
+                .results-summary {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                    gap: 1rem;
+                    margin-bottom: 1.5rem;
+                }
+                
+                .summary-card {
+                    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+                    padding: 1.5rem;
+                    border-radius: 8px;
+                    text-align: center;
+                }
+                
+                .summary-card h3 {
+                    margin: 0 0 0.5rem 0;
+                    font-size: 0.9rem;
+                    color: #1b5e20;
+                }
+                
+                .summary-number {
+                    font-size: 2rem;
+                    font-weight: bold;
+                    color: #2e7d32;
+                }
+                
+                .species-table-container, .location-table-container {
+                    max-height: 400px;
+                    overflow-y: auto;
+                    border: 1px solid #ddd;
+                    border-radius: 8px;
+                }
+                
+                .ebird-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+                
+                .ebird-table th {
+                    background: #2e7d32;
+                    color: white;
+                    padding: 0.75rem;
+                    text-align: left;
+                    position: sticky;
+                    top: 0;
+                }
+                
+                .ebird-table td {
+                    padding: 0.75rem;
+                    border-bottom: 1px solid #eee;
+                }
+                
+                .ebird-table tr:hover td {
+                    background: #f5f5f5;
+                }
+                
+                .trend-chart {
+                    padding: 1rem;
+                    background: #f8f9fa;
+                    border-radius: 8px;
+                }
+                
+                .trend-chart .positive {
+                    color: #2e7d32;
+                }
+                
+                .trend-chart .negative {
+                    color: #c62828;
+                }
+            `;
+            document.head.appendChild(style);
+        }
     }
 }

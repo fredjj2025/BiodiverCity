@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iNaturalist 物种数据 - 城市绿地生物多样性</title>
+    <script src="https://api.tianditu.gov.cn/api?v=4.0&tk=090d33bddb5a476d4ab12c79d8799396"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+        }
+
+        /* 导航栏 */
+        nav {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav li {
+            margin: 0 1rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #2e7d32;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #1b5e20;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 80px 20px 50px;
+        }
+
+        /* 页面标题 */
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            color: #1b5e20;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: #666;
+        }
+
+        .page-header .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #43a047 0%, #2e7d32 100%);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        /* 搜索区域 */
+        .search-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .search-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #2e7d32;
+        }
+
+        .search-group input,
+        .search-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e8f5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-group input:focus,
+        .search-group select:focus {
+            outline: none;
+            border-color: #2e7d32;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #81c784;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #66bb6a;
+        }
+
+        /* 快速地点选择 */
+        .quick-locations {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .quick-locations span {
+            font-size: 0.9rem;
+            color: #666;
+            margin-right: 0.5rem;
+        }
+
+        .quick-btn {
+            padding: 0.4rem 0.8rem;
+            margin: 0.25rem;
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #2e7d32;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: #2e7d32;
+            color: white;
+        }
+
+        /* 加载状态 */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e8f5e9;
+            border-top-color: #2e7d32;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* 分类筛选 */
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .category-btn {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 2px solid #e8f5e9;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .category-btn:hover {
+            border-color: #2e7d32;
+        }
+
+        .category-btn.active {
+            background: #2e7d32;
+            color: white;
+            border-color: #2e7d32;
+        }
+
+        /* 物种网格 */
+        .species-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .species-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .species-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .species-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+
+        .species-info {
+            padding: 1rem;
+        }
+
+        .species-category {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .species-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1b5e20;
+            margin-bottom: 0.25rem;
+        }
+
+        .species-scientific {
+            font-style: italic;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .species-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        /* 图表区域 */
+        .chart-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .chart-section h3 {
+            margin-bottom: 1rem;
+            color: #1b5e20;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .chart-container {
+            height: 300px;
+        }
+
+        /* 数据来源 */
+        .data-source {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+
+        .data-source a {
+            color: #2e7d32;
+            text-decoration: none;
+        }
+
+        .data-source a:hover {
+            text-decoration: underline;
+        }
+
+        /* 无数据提示 */
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .no-data-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .no-data h3 {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .no-data p {
+            color: #999;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .search-row {
+                flex-direction: column;
+            }
+            
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .species-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav>
+        <ul>
+            <li><a href="index.html">🏠 返回首页</a></li>
+            <li><a href="futian-park.html">🌿 福田红树林</a></li>
+            <li><a href="#observations">🌍 物种观察</a></li>
+            <li><a href="#charts">📊 数据图表</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="page-header">
+            <h1>🌍 iNaturalist 物种数据</h1>
+            <p>通过全球最大的公民科学平台获取昆虫、植物、两栖动物等生物多样性数据</p>
+            <span class="badge">数据来源: iNaturalist.org</span>
+        </div>
+
+        <!-- 搜索区域 -->
+        <div class="search-section">
+            <div class="search-row">
+                <div class="search-group">
+                    <label for="place-input">地点名称</label>
+                    <input type="text" id="place-input" placeholder="例如：深圳、福田红树林">
+                </div>
+                <div class="search-group">
+                    <label for="category-select">物种类别</label>
+                    <select id="category-select">
+                        <option value="">全部类别</option>
+                        <option value="insects">🦋 昆虫</option>
+                        <option value="plants">🌿 植物</option>
+                        <option value="mammals">🦊 哺乳动物</option>
+                        <option value="amphibians">🐸 两栖动物</option>
+                        <option value="reptiles">🦎 爬行动物</option>
+                        <option value="fungi">🍄 真菌</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <label for="days-input">最近天数</label>
+                    <select id="days-input">
+                        <option value="7">最近7天</option>
+                        <option value="30" selected>最近30天</option>
+                        <option value="90">最近3个月</option>
+                        <option value="365">最近1年</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="searchObservations()">
+                    🔍 搜索数据
+                </button>
+            </div>
+            
+            <div class="quick-locations">
+                <span>快速选择：</span>
+                <button class="quick-btn" onclick="setLocation(22.5329, 114.0261, '福田红树林生态公园')">
+                    福田红树林
+                </button>
+                <button class="quick-btn" onclick="setLocation(22.4850, 113.9600, '深圳湾公园')">
+                    深圳湾公园
+                </button>
+                <button class="quick-btn" onclick="setLocation(22.4867, 114.0361, '米埔自然保护区')">
+                    米埔湿地
+                </button>
+                <button class="quick-btn" onclick="setLocation(22.5433, 114.0633, '香港湿地公园')">
+                    香港湿地公园
+                </button>
+            </div>
+        </div>
+
+        <!-- 加载状态 -->
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>正在从 iNaturalist 获取数据...</p>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div id="stats-section" class="stats-grid" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-icon">📸</div>
+                <div class="stat-number" id="stat-observations">0</div>
+                <div class="stat-label">观察记录数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌿</div>
+                <div class="stat-number" id="stat-species">0</div>
+                <div class="stat-label">物种数量</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👤</div>
+                <div class="stat-number" id="stat-observers">0</div>
+                <div class="stat-label">观察者数量</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📍</div>
+                <div class="stat-number" id="stat-places">0</div>
+                <div class="stat-label">观察地点数</div>
+            </div>
+        </div>
+
+        <!-- 分类筛选 -->
+        <div id="filter-section" class="category-filter" style="display: none;">
+            <button class="category-btn active" onclick="filterCategory('')">全部</button>
+            <button class="category-btn" onclick="filterCategory('Insecta')">🦋 昆虫</button>
+            <button class="category-btn" onclick="filterCategory('Plantae')">🌿 植物</button>
+            <button class="category-btn" onclick="filterCategory('Mammalia')">🦊 哺乳</button>
+            <button class="category-btn" onclick="filterCategory('Amphibia')">🐸 两栖</button>
+            <button class="category-btn" onclick="filterCategory('Reptilia')">🦎 爬行</button>
+            <button class="category-btn" onclick="filterCategory('Fungi')">🍄 真菌</button>
+            <button class="category-btn" onclick="filterCategory('Aves')">🐦 鸟类</button>
+        </div>
+
+        <!-- 物种网格 -->
+        <div id="observations" class="species-grid" style="display: none;"></div>
+
+        <!-- 无数据提示 -->
+        <div id="no-data" class="no-data" style="display: none;">
+            <div class="no-data-icon">🔍</div>
+            <h3>暂无数据</h3>
+            <p>该地区在 iNaturalist 暂无观察记录，请尝试其他地区</p>
+        </div>
+
+        <!-- 图表区域 -->
+        <div id="charts" class="chart-section" style="display: none;">
+            <h3>📊 物种数据分析</h3>
+            <div class="chart-row">
+                <div id="category-chart" class="chart-container"></div>
+                <div id="month-chart" class="chart-container"></div>
+            </div>
+        </div>
+
+        <!-- 数据来源 -->
+        <div class="data-source">
+            <p>数据来源: <a href="https://www.inaturalist.org" target="_blank">iNaturalist</a> - 全球最大的公民科学生物多样性平台</p>
+            <p>API文档: <a href="https://api.inaturalist.org/v2/docs/" target="_blank">iNaturalist API v2</a></p>
+        </div>
+    </div>
+
+    <!-- 引入 iNaturalist API 模块 -->
+    <script src="inaturalist-api.js"></script>
+    
+    <script>
+        // 全局变量
+        let currentObservations = [];
+        let categoryChart = null;
+        let monthChart = null;
+
+        // 设置位置
+        function setLocation(lat, lng, name) {
+            document.getElementById('place-input').value = name;
+            // 自动搜索
+            searchObservations();
+        }
+
+        // 搜索观察数据
+        async function searchObservations() {
+            const placeName = document.getElementById('place-input').value.trim();
+            const category = document.getElementById('category-select').value;
+            const days = parseInt(document.getElementById('days-input').value);
+            
+            if (!placeName) {
+                alert('请输入地点名称');
+                return;
+            }
+
+            showLoading(true);
+            
+            try {
+                // 计算日期范围
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setDate(startDate.getDate() - days);
+                
+                const params = {
+                    place_name: placeName,
+                    observed_after: startDate.toISOString().split('T')[0],
+                    observed_before: endDate.toISOString().split('T')[0],
+                    per_page: 100,
+                    order: 'desc',
+                    order_by: 'observed_on'
+                };
+
+                // 如果选择了类别，添加分类过滤
+                if (category) {
+                    params[`taxon_name`] = category.charAt(0).toUpperCase() + category.slice(1);
+                }
+
+                const response = await inat.fetch('/observations', params);
+                
+                // 处理结果
+                if (response.results && response.results.length > 0) {
+                    currentObservations = response.results;
+                    displayStats(response.results);
+                    displayObservations(response.results);
+                    displayCharts(response.results);
+                    document.getElementById('no-data').style.display = 'none';
+                } else {
+                    document.getElementById('stats-section').style.display = 'none';
+                    document.getElementById('filter-section').style.display = 'none';
+                    document.getElementById('observations').style.display = 'none';
+                    document.getElementById('charts').style.display = 'none';
+                    document.getElementById('no-data').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('获取数据失败:', error);
+                alert('获取数据失败，请稍后重试');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // 显示加载状态
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            if (show) {
+                document.getElementById('stats-section').style.display = 'none';
+                document.getElementById('filter-section').style.display = 'none';
+                document.getElementById('observations').style.display = 'none';
+                document.getElementById('charts').style.display = 'none';
+            }
+        }
+
+        // 显示统计数据
+        function displayStats(observations) {
+            document.getElementById('stats-section').style.display = 'grid';
+            
+            // 计算统计数据
+            const uniqueSpecies = new Set(observations.map(o => o.taxon?.id).filter(Boolean));
+            const uniqueObservers = new Set(observations.map(o => o.user?.id).filter(Boolean));
+            const uniquePlaces = new Set(observations.map(o => o.place_id).filter(Boolean));
+            
+            document.getElementById('stat-observations').textContent = observations.length;
+            document.getElementById('stat-species').textContent = uniqueSpecies.size;
+            document.getElementById('stat-observers').textContent = uniqueObservers.size;
+            document.getElementById('stat-places').textContent = uniquePlaces.size;
+        }
+
+        // 显示观察记录
+        function displayObservations(observations) {
+            const container = document.getElementById('observations');
+            document.getElementById('filter-section').style.display = 'flex';
+            container.style.display = 'grid';
+            
+            container.innerHTML = observations.slice(0, 24).map(obs => {
+                const photo = obs.photos?.[0]?.url?.replace('/square.', '/medium.') || '';
+                const commonName = obs.species_guess || obs.taxon?.preferred_common_name || '未知物种';
+                const scientificName = obs.taxon?.name || '';
+                const category = obs.taxon?.iconic_taxon_name || 'Other';
+                const date = obs.observed_on || '';
+                const location = obs.place_name || '';
+                const observer = obs.user?.name || obs.user?.login || '匿名';
+                
+                return `
+                    <div class="species-card" data-category="${category}">
+                        ${photo ? `<img src="${photo}" class="species-image" alt="${commonName}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23e8f5e9%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%232e7d32%22 font-size=%2240%22>🔍</text></svg>'">` : 
+                            `<div class="species-image" style="display:flex;align-items:center;justify-content:center;font-size:3rem;background:#e8f5e9;">🔍</div>`}
+                        <div class="species-info">
+                            <span class="species-category">${category}</span>
+                            <div class="species-name">${commonName}</div>
+                            <div class="species-scientific">${scientificName}</div>
+                            <div class="species-meta">
+                                <span>📅 ${date}</span>
+                                <span>👤 ${observer}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 筛选类别
+        function filterCategory(category) {
+            // 更新按钮状态
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.includes(category) || (category === '' && btn.textContent === '全部'));
+            });
+            
+            // 筛选显示
+            const cards = document.querySelectorAll('.species-card');
+            cards.forEach(card => {
+                if (category === '' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // 显示图表
+        function displayCharts(observations) {
+            document.getElementById('charts').style.display = 'block';
+            
+            // 初始化图表
+            if (typeof echarts === 'undefined') {
+                console.warn('ECharts 未加载');
+                return;
+            }
+
+            // 类别分布饼图
+            const categoryData = {};
+            observations.forEach(obs => {
+                const cat = obs.taxon?.iconic_taxon_name || 'Other';
+                categoryData[cat] = (categoryData[cat] || 0) + 1;
+            });
+
+            const categoryChartData = Object.entries(categoryData).map(([name, value]) => ({
+                name,
+                value
+            }));
+
+            categoryChart = echarts.init(document.getElementById('category-chart'));
+            categoryChart.setOption({
+                title: {
+                    text: '物种类别分布',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c} ({d}%)'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left',
+                    top: 'middle'
+                },
+                series: [{
+                    name: '物种数量',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 10,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: true,
+                        formatter: '{b}\n{d}%'
+                    },
+                    data: categoryChartData
+                }]
+            });
+
+            // 月度趋势图
+            const monthData = {};
+            observations.forEach(obs => {
+                if (obs.observed_on) {
+                    const month = obs.observed_on.substring(0, 7); // YYYY-MM
+                    monthData[month] = (monthData[month] || 0) + 1;
+                }
+            });
+
+            const sortedMonths = Object.keys(monthData).sort();
+            const monthValues = sortedMonths.map(m => monthData[m]);
+
+            monthChart = echarts.init(document.getElementById('month-chart'));
+            monthChart.setOption({
+                title: {
+                    text: '观察记录月度趋势',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: sortedMonths,
+                    axisLabel: {
+                        rotate: 45
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '记录数'
+                },
+                series: [{
+                    name: '观察记录',
+                    type: 'bar',
+                    data: monthValues,
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#4CAF50' },
+                            { offset: 1, color: '#81C784' }
+                        ])
+                    },
+                    barWidth: '50%'
+                }]
+            });
+        }
+
+        // 响应式调整
+        window.addEventListener('resize', () => {
+            if (categoryChart) categoryChart.resize();
+            if (monthChart) monthChart.resize();
+        });
+
+        // 页面加载完成后自动加载默认数据
+        window.addEventListener('load', () => {
+            // 默认显示福田红树林数据
+            setTimeout(() => {
+                setLocation(22.5329, 114.0261, '福田红树林生态公园');
+            }, 500);
+        });
+    </script>
+</body>
+</html>

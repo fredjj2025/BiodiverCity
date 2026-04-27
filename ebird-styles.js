@@ -195,17 +195,41 @@ Object.assign(eBirdIntegration.prototype, {
      * 绑定事件监听器
      */
     bindEvents() {
-        // 获取数据按钮
+        // 添加绿地按钮事件（原类功能）
+        document.getElementById('add-location').addEventListener('click', () => {
+            const locationName = document.getElementById('location-input').value.trim();
+            if (!locationName) {
+                alert('请输入绿地名称');
+                return;
+            }
+
+            // 添加到绿地列表
+            this.greenSpaces[locationName] = {
+                lat: null,
+                lng: null,
+                regionCode: 'CN-11' // 默认北京地区代码
+            };
+
+            alert(`绿地"${locationName}"已添加，请在地图上点击选择位置`);
+
+            // 启用地图点击选择位置
+            this.enableLocationSelection(locationName);
+        });
+
+        // 获取数据按钮事件
         document.getElementById('fetch-ebird-data').addEventListener('click', () => {
             this.fetchEBirdData();
         });
-        
-        // 清除缓存按钮
+
+        // 清除缓存按钮（同时清除localStorage和API缓存）
         document.getElementById('clear-cache').addEventListener('click', () => {
+            // 清除localStorage（原类功能）
+            localStorage.removeItem('ebirdData');
+            // 清除API缓存（扩展功能）
             this.ebirdAPI.clearCache();
             alert('缓存已清除');
         });
-        
+
         // 标签页切换
         document.querySelectorAll('.results-tabs .tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {

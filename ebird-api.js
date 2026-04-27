@@ -44,29 +44,67 @@ class eBirdAPI {
     }
 
     /**
-     * 获取指定地区的历史鸟类数据
-     * @param {string} regionCode - 地区代码
-     * @param {string} startDate - 开始日期 (YYYY-MM-DD)
-     * @param {string} endDate - 结束日期 (YYYY-MM-DD)
-     * @returns {Promise} 历史观察数据
+     * 获取指定地区某一天的历史鸟类数据
+     * ⚠️ eBird historic 端点格式: /data/obs/{regionCode}/historic/{year}/{month}/{day}
+     *    只支持单日查询，不支持日期范围
+     * @param {string} regionCode - 地区代码 (如: CN-44 广东省)
+     * @param {number} year  - 年份 (如: 2024)
+     * @param {number} month - 月份 (1-12)
+     * @param {number} day   - 日期 (1-31)
+     * @returns {Promise} 当日历史观察数据
      */
-    async getHistoricalObservations(regionCode, startDate, endDate) {
-        const cacheKey = `historical_${regionCode}_${startDate}_${endDate}`;
+    async getHistoricalObservations(regionCode, year, month, day) {
+        const cacheKey = `historical_${regionCode}_${year}_${month}_${day}`;
         
         if (this.cache.has(cacheKey)) {
             return this.cache.get(cacheKey);
         }
 
-        const url = `${this.baseUrl}/data/obs/${regionCode}/historic/${startDate}/${endDate}`;
+        // 正确端点格式: /historic/{year}/{month}/{day}
+        const url = `${this.baseUrl}/data/obs/${regionCode}/historic/${year}/${month}/${day}`;
+        const params = new URLSearchParams({ fmt: 'json' });
         
         try {
-            const response = await this.makeRequest(url);
+            const response = await this.makeRequest(`${url}?${params}`);
             this.cache.set(cacheKey, response);
             return response;
         } catch (error) {
             console.error('获取历史观察记录失败:', error);
             throw error;
         }
+    }
+
+    /**
+     * 获取指定地区某个月的历史鸟类数据（按月汇总，自动按天请求）
+     * @param {string} regionCode - 地区代码 (如: CN-44)
+     * @param {number} year  - 年份
+     * @param {number} month - 月份 (1-12)
+     * @returns {Promise} 当月历史观察数据合集
+     */
+    async getMonthlyHistoricalObservations(regionCode, year, month) {
+        const cacheKey = `monthly_${regionCode}_${year}_${month}`;
+        if (this.cache.has(cacheKey)) {
+            return this.cache.get(cacheKey);
+        }
+        
+        // 采样策略：每月取3天（1日、15日、28日）减少请求次数
+        const sampleDays = [1, 15, 28];
+        const allObservations = [];
+        
+        for (const day of sampleDays) {
+            try {
+                const daily = await this.getHistoricalObservations(regionCode, year, month, day);
+                if (Array.isArray(daily)) {
+                    allObservations.push(...daily);
+                }
+                await new Promise(resolve => setTimeout(resolve, 500));
+            } catch (e) {
+                console.warn(`${year}/${month}/${day} 数据获取失败，跳过`);
+            }
+        }
+        
+        this.cache.set(cacheKey, allObservations);
+        return allObservations;
     }
 
     /**

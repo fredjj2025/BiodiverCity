@@ -10,8 +10,9 @@ class EnhancedMap {
         this.isInitialized = false;
         this.fallbackDisplayed = false;
         
-        // 绿地数据（与eBird集成保持一致）
-        this.greenSpaces = [
+        // 绿地数据（优先从飞书云函数动态加载，无数据时使用默认示例）
+        this.greenSpaces = []; // 由 loadMarkersFromSCF() 动态填充
+        this.defaultMarkers = [
             {name: "中央公园", lng: 116.404, lat: 39.915, description: "北京市中心的大型城市公园"},
             {name: "西山绿地", lng: 116.184, lat: 39.935, description: "西山脚下的生态绿地"},
             {name: "南湖生态园", lng: 116.304, lat: 39.845, description: "南部的湿地生态园区"},
@@ -41,6 +42,9 @@ class EnhancedMap {
             // 添加地图控件
             this.addMapControls();
             
+            // 从飞书云函数加载绿地标注点
+            await this.loadMarkersFromSCF();
+            
             // 添加绿地标记
             this.addGreenSpaceMarkers();
             
@@ -57,6 +61,39 @@ class EnhancedMap {
             console.error('❌ 地图初始化失败:', error);
             this.showFallbackMap();
         }
+    }
+
+    /**
+     * 从飞书云函数加载绿地标注点
+     * 有真实数据时使用飞书数据，无数据时使用默认示例点
+     */
+    async loadMarkersFromSCF() {
+        try {
+            if (typeof window.feishuService !== 'undefined') {
+                const markers = await window.feishuService.getMapMarkers();
+                
+                if (markers && markers.length > 0) {
+                    this.greenSpaces = markers.map(m => ({
+                        name: m.name,
+                        lng: m.lng,
+                        lat: m.lat,
+                        description: `${m.city || ''} ${m.type || ''} · 物种: ${m.species?.total || m.birds || 0}种`,
+                        species: m.species,
+                        city: m.city,
+                        type: m.type,
+                        source: m.source
+                    }));
+                    console.log(`✅ 从飞书加载了 ${markers.length} 个标注点`);
+                    return;
+                }
+            }
+        } catch (error) {
+            console.warn('从云函数加载标注点失败，使用默认数据:', error);
+        }
+        
+        // 飞书表格无数据时，使用默认示例
+        this.greenSpaces = [...this.defaultMarkers];
+        console.log('ℹ️ 使用默认标注点（飞书表格暂无数据）');
     }
 
     /**

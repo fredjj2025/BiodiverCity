@@ -1,22 +1,74 @@
 // ==================== 数据管理器 ====================
 // 负责管理绿地生物多样性数据，处理重复记录和榜单更新
+// 数据源：优先从腾讯云函数 SCF 获取飞书多维表格数据，localStorage 作为本地缓存
 
 class DataManager {
     constructor() {
-        // 初始化数据存储
-        this.greenSpaceData = this.loadData() || {};
+        // 优先从飞书云函数加载数据，localStorage 作为兜底
+        this.greenSpaceData = this._loadFromLocal() || {};
         this.rankingData = [];
+        this.isLoadingFromSCF = false;
+        this._initFromSCF();
     }
 
-    // 从本地存储加载数据
-    loadData() {
+    /**
+     * 从 localStorage 兜底加载（SCF 不可用时）
+     */
+    _loadFromLocal() {
         try {
             const savedData = localStorage.getItem('greenSpaceData');
             return savedData ? JSON.parse(savedData) : null;
         } catch (error) {
-            console.error('加载数据失败:', error);
+            console.error('加载本地数据失败:', error);
             return null;
         }
+    }
+
+    /**
+     * 页面加载时从腾讯云函数获取飞书数据
+     */
+    async _initFromSCF() {
+        if (this.isLoadingFromSCF) return;
+        this.isLoadingFromSCF = true;
+
+        try {
+            if (typeof window.feishuService === 'undefined') {
+                console.warn('飞书服务未加载，跳过 SCF 初始化');
+                this.isLoadingFromSCF = false;
+                return;
+            }
+
+            const scfData = await window.feishuService.fetchData();
+
+            if (scfData && scfData.rankings && scfData.rankings.length > 0) {
+                // 用云函数数据覆盖本地数据
+                const remoteData = window.feishuService.transformToDataManager(scfData);
+                this.greenSpaceData = remoteData;
+                console.log(`✅ 从飞书云函数加载了 ${scfData.rankings.length} 条绿地数据`);
+            } else {
+                console.log('ℹ️ 云函数返回空数据（飞书表格暂无数据，请先录入）');
+            }
+        } catch (error) {
+            console.error('❌ 从云函数加载数据失败:', error);
+        } finally {
+            this.isLoadingFromSCF = false;
+        }
+
+        // 更新榜单
+        this.updateRankingData();
+        
+        // 通知前端 SCF 数据已加载，触发榜单重新渲染
+        if (typeof window.renderFeishuRanking === 'function') {
+            window.renderFeishuRanking();
+        }
+    }
+
+    /**
+     * 手动刷新云函数数据（用户可触发）
+     */
+    async refreshFromSCF() {
+        window.feishuService.clearCache();
+        await this._initFromSCF();
     }
 
     // 保存数据到本地存储
@@ -26,6 +78,15 @@ class DataManager {
         } catch (error) {
             console.error('保存数据失败:', error);
         }
+    }
+
+    /**
+     * 强制从云函数重新加载数据（覆盖本地）
+     * 解决飞书表格更新后本地数据不同步的问题
+     */
+    async reloadFromFeishu() {
+        window.feishuService.clearCache();
+        await this._initFromSCF();
     }
 
     // 处理文献记录提交

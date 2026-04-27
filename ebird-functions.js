@@ -8,54 +8,60 @@ Object.assign(eBirdIntegration.prototype, {
      * 获取eBird数据
      */
     async fetchEBirdData() {
-        const locationSelect = document.getElementById('location-select');
+        const locationInput = document.getElementById('location-input');
         const dataRange = document.getElementById('data-range');
         const yearComparison = document.getElementById('year-comparison');
-        
-        const selectedLocation = locationSelect.value;
+
+        const locationName = locationInput.value.trim();
         const days = parseInt(dataRange.value);
         const years = yearComparison.value ? yearComparison.value.split(',').map(y => parseInt(y)) : null;
-        
-        if (!selectedLocation) {
-            alert('请先选择一个绿地');
+
+        if (!locationName) {
+            alert('请输入或选择绿地');
             return;
         }
-        
+
+        // 检查绿地是否存在且有坐标（原类功能）
+        if (!this.greenSpaces[locationName] || !this.greenSpaces[locationName].lat) {
+            alert('请先在地图上为该绿地选择位置');
+            return;
+        }
+
         this.showLoading(true);
-        
+
         try {
-            const location = this.greenSpaces[selectedLocation];
-            
+            const location = this.greenSpaces[locationName];
+
             // 获取附近的热点
             console.log('获取附近热点...');
             const hotspots = await this.ebirdAPI.getNearbyHotspots(location.lat, location.lng, 5);
-            
+
             // 获取近期观察数据
             console.log('获取近期观察数据...');
             const recentObs = await this.ebirdAPI.getRecentObservations(location.regionCode, days);
-            
+
             // 分析数据
             const analysis = this.ebirdAPI.analyzeSpeciesData(recentObs);
-            
+
             // 如果选择了年度对比，获取历史数据
             let yearlyData = null;
             if (years && years.length > 0) {
                 console.log('获取年度对比数据...');
                 yearlyData = await this.ebirdAPI.getYearlyComparison(location.regionCode, years);
             }
-            
+
             // 存储当前数据
             this.currentData = {
-                location: selectedLocation,
+                location: locationName,
                 hotspots: hotspots,
                 analysis: analysis,
                 yearlyData: yearlyData,
                 lastUpdate: new Date().toLocaleString('zh-CN')
             };
-            
+
             // 显示结果
             this.displayResults();
-            
+
         } catch (error) {
             console.error('获取eBird数据失败:', error);
             alert(`获取数据失败: ${error.message}`);

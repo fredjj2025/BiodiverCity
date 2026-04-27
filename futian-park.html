@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>福田红树林生态公园 - 生物多样性数据</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 1rem;
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .section h2 {
+            color: #1b5e20;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e8f5e9;
+        }
+        
+        .chart-container {
+            height: 350px;
+            margin-bottom: 1rem;
+        }
+        
+        .species-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        
+        .species-category {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #2e7d32;
+        }
+        
+        .species-category h3 {
+            color: #1b5e20;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .species-tag {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 0.25rem;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .info-item {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            background: #e8f5e9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .info-content h4 {
+            color: #1b5e20;
+            margin-bottom: 0.25rem;
+        }
+        
+        .info-content p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .highlight-species {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .highlight-species h4 {
+            color: #f57c00;
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #666;
+            padding: 2rem;
+        }
+        
+        .data-source {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌿 福田红树林生态公园</h1>
+            <p>Futian Mangrove Ecological Park — 深圳湾畔的生态明珠</p>
+            <a href="index.html" class="back-link">← 返回首页</a>
+        </header>
+        
+        <!-- 核心指标 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🐦</div>
+                <div class="stat-number">189</div>
+                <div class="stat-label">记录鸟种数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🦋</div>
+                <div class="stat-number">86</div>
+                <div class="stat-label">昆虫物种</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌳</div>
+                <div class="stat-number">127</div>
+                <div class="stat-label">维管植物</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📍</div>
+                <div class="stat-number">95</div>
+                <div class="stat-label">面积 (公顷)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number">12</div>
+                <div class="stat-label">监测年份</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👁️</div>
+                <div class="stat-number">3,580</div>
+                <div class="stat-label">观察记录数</div>
+            </div>
+        </div>
+        
+        <!-- 公园简介 -->
+        <div class="section">
+            <h2>🏞️ 公园概况</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-icon">📍</div>
+                    <div class="info-content">
+                        <h4>地理位置</h4>
+                        <p>深圳市福田区深圳湾畔，与香港米埔自然保护区隔海相望</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">🌊</div>
+                    <div class="info-content">
+                        <h4>生态类型</h4>
+                        <p>国际重要湿地、鸟类栖息地、红树林生态系统</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">🏆</div>
+                    <div class="info-content">
+                        <h4>保护级别</h4>
+                        <p>国家级自然保护区、国际重要湿地 Ramsar Site</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">🔬</div>
+                    <div class="info-content">
+                        <h4>科研价值</h4>
+                        <p>东亚-澳大利亚候鸟迁徙路线重要驿站</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 月度监测趋势 -->
+        <div class="section">
+            <h2>📈 2025年月度物种观测趋势</h2>
+            <div id="monthly-trend-chart" class="chart-container"></div>
+        </div>
+        
+        <!-- 物种构成 -->
+        <div class="section">
+            <h2>🦜 鸟类物种构成</h2>
+            <div id="bird-composition-chart" class="chart-container"></div>
+            
+            <div class="highlight-species">
+                <h4>⭐ 重点保护鸟类</h4>
+                <p>黑嘴鸥 (Saunders's Gull)、黑脸琵琶鹭 (Black-faced Spoonbill)、<br>
+                黄嘴白鹭 (Chinese Egret)、大滨鹬 (Great Knot) 等23种国家级保护鸟类</p>
+            </div>
+        </div>
+        
+        <!-- 物种清单 -->
+        <div class="section">
+            <h2>📋 代表性物种清单</h2>
+            <div class="species-list">
+                <div class="species-category">
+                    <h3>🐦 鸟类代表 (189种)</h3>
+                    <span class="species-tag">黑嘴鸥</span>
+                    <span class="species-tag">黑脸琵琶鹭</span>
+                    <span class="species-tag">大白鹭</span>
+                    <span class="species-tag">苍鹭</span>
+                    <span class="species-tag">普通鸬鹚</span>
+                    <span class="species-tag">黑尾鸥</span>
+                    <span class="species-tag">珠颈斑鸠</span>
+                    <span class="species-tag">白头鹎</span>
+                    <span class="species-tag">暗绿绣眼</span>
+                    <span class="species-tag">八哥</span>
+                </div>
+                <div class="species-category">
+                    <h3>🦋 昆虫代表 (86种)</h3>
+                    <span class="species-tag">金斑蝶</span>
+                    <span class="species-tag">玉带凤蝶</span>
+                    <span class="species-tag">青凤蝶</span>
+                    <span class="species-tag">碧伟蜓</span>
+                    <span class="species-tag">黑丽翅蜓</span>
+                    <span class="species-tag">中华草蛉</span>
+                    <span class="species-tag">稻纵卷叶螟</span>
+                    <span class="species-tag">东亚飞蝗</span>
+                </div>
+                <div class="species-category">
+                    <h3>🌳 植物代表 (127种)</h3>
+                    <span class="species-tag">秋茄</span>
+                    <span class="species-tag">桐花树</span>
+                    <span class="species-tag">海漆</span>
+                    <span class="species-tag">无瓣海桑</span>
+                    <span class="species-tag">海莲</span>
+                    <span class="species-tag">老鼠簕</span>
+                    <span class="species-tag">芦苇</span>
+                    <span class="species-tag">短叶茳芏</span>
+                    <span class="species-tag">木麻黄</span>
+                    <span class="species-tag">大叶相思</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 年度变化 -->
+        <div class="section">
+            <h2>📊 物种多样性年度变化 (2019-2025)</h2>
+            <div id="yearly-change-chart" class="chart-container"></div>
+        </div>
+        
+        <div class="footer">
+            <p>数据更新日期：2025年12月</p>
+            <div class="data-source">
+                数据来源：福田红树林生态公园2025年度生态监测报告<br>
+                深圳市生态环境局 | 深圳市野生动植物保护管理处
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 月度趋势图
+        const monthlyChart = echarts.init(document.getElementById('monthly-trend-chart'));
+        monthlyChart.setOption({
+            tooltip: { trigger: 'axis' },
+            legend: { data: ['鸟类', '昆虫', '植物'], top: 'bottom' },
+            grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+            xAxis: {
+                type: 'category',
+                data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+            },
+            yAxis: { type: 'value', name: '观测物种数' },
+            series: [
+                { name: '鸟类', type: 'line', data: [145, 152, 168, 175, 162, 148, 135, 142, 158, 172, 165, 148], smooth: true, itemStyle: { color: '#4CAF50' } },
+                { name: '昆虫', type: 'line', data: [45, 52, 68, 85, 92, 88, 78, 82, 75, 68, 58, 48], smooth: true, itemStyle: { color: '#FF9800' } },
+                { name: '植物', type: 'line', data: [120, 122, 125, 127, 126, 124, 122, 123, 125, 126, 125, 124], smooth: true, itemStyle: { color: '#8BC34A' } }
+            ]
+        });
+        
+        // 鸟类构成图
+        const birdChart = echarts.init(document.getElementById('bird-composition-chart'));
+        birdChart.setOption({
+            tooltip: { trigger: 'item', formatter: '{a} <br/>{b}: {c}种 ({d}%)' },
+            legend: { orient: 'vertical', left: 'left', top: 'middle' },
+            series: [{
+                name: '鸟类构成',
+                type: 'pie',
+                radius: ['35%', '65%'],
+                center: ['60%', '50%'],
+                avoidLabelOverlap: false,
+                itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
+                label: { show: true, formatter: '{b}\n{c}种' },
+                data: [
+                    { value: 45, name: '鸻鹬类', itemStyle: { color: '#1976D2' } },
+                    { value: 38, name: '鹭类', itemStyle: { color: '#388E3C' } },
+                    { value: 28, name: '鸥类', itemStyle: { color: '#7B1FA2' } },
+                    { value: 32, name: '雁鸭类', itemStyle: { color: '#F57C00' } },
+                    { value: 22, name: '猛禽类', itemStyle: { color: '#C62828' } },
+                    { value: 24, name: '其他鸟类', itemStyle: { color: '#607D8B' } }
+                ]
+            }]
+        });
+        
+        // 年度变化图
+        const yearlyChart = echarts.init(document.getElementById('yearly-change-chart'));
+        yearlyChart.setOption({
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            legend: { data: ['鸟类', '昆虫', '植物', '总物种数'], bottom: 0 },
+            grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+            xAxis: { type: 'category', data: ['2019', '2020', '2021', '2022', '2023', '2024', '2025'] },
+            yAxis: { type: 'value', name: '物种数' },
+            series: [
+                { name: '鸟类', type: 'bar', stack: 'total', data: [156, 165, 172, 178, 182, 185, 189], itemStyle: { color: '#4CAF50' } },
+                { name: '昆虫', type: 'bar', stack: 'total', data: [62, 68, 72, 76, 80, 83, 86], itemStyle: { color: '#FF9800' } },
+                { name: '植物', type: 'bar', stack: 'total', data: [105, 110, 115, 118, 122, 125, 127], itemStyle: { color: '#8BC34A' } },
+                { name: '总物种数', type: 'line', data: [323, 343, 359, 372, 384, 393, 402], lineStyle: { width: 3 }, itemStyle: { color: '#1976D2' }, smooth: true }
+            ]
+        });
+        
+        // 响应式
+        window.addEventListener('resize', () => {
+            monthlyChart.resize();
+            birdChart.resize();
+            yearlyChart.resize();
+        });
+    </script>
+</body>
+</html>
